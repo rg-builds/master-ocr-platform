@@ -1,0 +1,31 @@
+{
+  "full_name": {
+    "description": "Full name of the card holder as printed",
+    "type": "string"
+  },
+  "document_number": {
+    "description": "Primary identification number on the card",
+    "type": "string"
+  },
+  "date_of_birth": {
+    "description": "Date of birth, exactly as printed",
+    "type": "date"
+  },
+  "gender": {
+    "description": "Gender as printed on the card",
+    "type": "enum",
+    "values": ["male", "female", "other"]
+  },
+  "address": {
+    "description": "Full address block, joined into one line",
+    "type": "string"
+  },
+  "issue_date": {
+    "description": "Date of issue, not the expiry date",
+    "type": "date"
+  },
+  "expiry_date": {
+    "description": "Valid-until or expiry date",
+    "type": "date"
+  }
+}

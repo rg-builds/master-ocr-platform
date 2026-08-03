@@ -1,0 +1,58 @@
+{
+  "invoice_number": {
+    "description": "Unique invoice or bill number printed in the header",
+    "type": "string"
+  },
+  "invoice_date": {
+    "description": "Date the invoice was issued, not the due date",
+    "type": "date"
+  },
+  "vendor": {
+    "description": "Seller details from the 'From' or letterhead block",
+    "type": "object",
+    "properties": {
+      "name": { "description": "Registered vendor name" },
+      "gstin": { "description": "Vendor 15-character GSTIN" },
+      "address": { "description": "Vendor address as a single line" }
+    }
+  },
+  "buyer": {
+    "description": "Buyer details from the 'Billed To' block",
+    "type": "object",
+    "properties": {
+      "name": { "description": "Buyer name" },
+      "gstin": { "description": "Buyer GSTIN, not the vendor's" }
+    }
+  },
+  "items": {
+    "description": "Rows of the line item table",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "item_name": { "description": "Item or service description" },
+        "hsn_code": { "description": "HSN or SAC code" },
+        "quantity": { "description": "Quantity", "type": "number" },
+        "rate": { "description": "Price per unit", "type": "number" },
+        "amount": { "description": "Line total", "type": "number" }
+      }
+    }
+  },
+  "taxable_value": {
+    "description": "Total value before tax",
+    "type": "number"
+  },
+  "tax_amount": {
+    "description": "Total GST or tax charged",
+    "type": "number"
+  },
+  "total_amount": {
+    "description": "Grand total payable including tax",
+    "type": "number"
+  },
+  "payment_mode": {
+    "description": "How payment was made, if stated",
+    "type": "enum",
+    "values": ["cash", "upi", "card", "bank_transfer", "cheque", "credit"]
+  }
+}
