@@ -1,67 +1,19 @@
-import os
 import json
-import time
 import logging
+import time
 from typing import Any, Literal
 
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from utils.master_ocr_utils import MasterOCR
+from routes.schemas import ErrorResponse, ExtractOptions, FieldSpec, TokenUsage
+from utils.engine import get_engine
+from utils.validation import RECOGNIZED_TYPES  # noqa: F401  (kept for import compatibility)
 
 logger = logging.getLogger("ocr")
 
-router = APIRouter(prefix="/api/v1/ocr", tags=["ocr"])
-
-# =========================
-# OCR ENGINE INIT
-# =========================
-ocr_engine = MasterOCR()
-
-
-# =========================
-# INPUT MODELS
-# =========================
-# Types the engine recognizes for special handling. `type` is NOT restricted to
-# these — it is free-form. Recognized values drive coercion + nested prompting;
-# anything else (e.g. "json of arrays with x as key, y as value") is passed to
-# the model verbatim as a natural-language shape hint and treated as a string.
-RECOGNIZED_TYPES = {
-    "string", "number", "integer", "boolean",
-    "date", "datetime", "array", "object", "enum",
-}
-
-
-class FieldSpec(BaseModel):
-    """Definition of a single field to extract.
-
-    ``type`` is free-form. You can either:
-      - use a recognized type for a strict, predictable contract:
-          * "enum":   supply ``values`` (list of allowed values)
-          * "array":  supply ``items`` (a FieldSpec for each element)
-          * "object": supply ``properties`` (nested field name -> FieldSpec)
-      - or write a natural-language shape instruction (including the exact key
-        names you want), e.g. "json array of objects with keys name and price",
-        and let the model interpret it.
-    """
-    description: str | None = Field(default=None, description="Instruction telling the model what to extract for this field")
-    type: str = Field(
-        default="string",
-        description="Expected output type or free-form shape hint. Recognized types get coercion; anything else is passed to the model verbatim.",
-    )
-    values: list[Any] | None = Field(default=None, description="Allowed values when type == 'enum'")
-    items: "FieldSpec | None" = Field(default=None, description="Element spec when type == 'array'")
-    properties: "dict[str, FieldSpec] | None" = Field(default=None, description="Nested fields when type == 'object'")
-
-
-FieldSpec.model_rebuild()
-
-
-class ExtractOptions(BaseModel):
-    """Optional processing controls."""
-    pages: str = Field(default="all", description="'all', a single page e.g. '2', or a range e.g. '1-3' (PDF only)")
-    model: str | None = Field(default=None, description="Optional Bedrock model id override")
+router = APIRouter(prefix="/api/v1/ocr", tags=["legacy"])
 
 
 class ExtractRequest(BaseModel):
@@ -132,24 +84,14 @@ class BatchRequest(BaseModel):
 # =========================
 # RESPONSE MODELS
 # =========================
-class TokenUsage(BaseModel):
-    input_tokens: int = Field(default=0, description="Prompt tokens sent to the vision model (summed across pages)")
-    output_tokens: int = Field(default=0, description="Completion tokens returned by the model (summed across pages)")
-    total_tokens: int = Field(default=0, description="Total tokens (input + output)")
-
-
+# TokenUsage and ErrorResponse now live in routes.schemas so the v1 endpoints can
+# share them. Imported at the top of this module; the response shape is unchanged.
 class ExtractResponse(BaseModel):
     status: Literal["success"] = "success"
     source_type: str = Field(..., description="Detected input type: 'image_url' or 'document_url'")
     data: dict[str, Any] = Field(..., description="Extracted field name -> value (null if not found)")
     usage: TokenUsage = Field(..., description="Vision-model token usage")
     processing_time: float = Field(..., description="Server processing time in seconds")
-
-
-class ErrorResponse(BaseModel):
-    status: Literal["error"] = "error"
-    code: str = Field(..., description="Error class name")
-    message: str = Field(..., description="Human-readable error message")
 
 
 class BatchItem(BaseModel):
@@ -222,7 +164,7 @@ def _coerce_value(value, spec: FieldSpec):
 def _extract_one(url: str, output_schema: dict[str, FieldSpec], options: ExtractOptions) -> tuple[str, dict, dict]:
     source_type = detect_source_type(url)
     schema = {name: spec.model_dump(exclude_none=True) for name, spec in output_schema.items()}
-    result, usage = ocr_engine.process(
+    result, usage = get_engine().process(
         source=url,
         fields=list(schema.keys()),
         source_type=source_type,

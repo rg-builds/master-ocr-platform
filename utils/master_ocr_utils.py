@@ -1,55 +1,94 @@
-import os
-import re
-import json
 import base64
 import io
+import json
+import os
+import re
 
 import boto3
-import httpx
 import fitz
-from PIL import Image
+import httpx
+from botocore.config import Config as BotoConfig
+from botocore.exceptions import NoCredentialsError, ReadTimeoutError
 from dotenv import load_dotenv
+from PIL import Image
 
-# Load .env so AWS_BEARER_TOKEN_BEDROCK is present in os.environ before the
-# Bedrock client is constructed. Existing environment variables win, so real
-# deployments can inject the token without a .env file.
+from config import get_settings
+
+# Load .env so credentials are present in os.environ before the Bedrock client
+# is constructed. Existing environment variables win, so real deployments can
+# inject configuration without a .env file.
 load_dotenv()
 
 BEDROCK_API_KEY_ENV = "AWS_BEARER_TOKEN_BEDROCK"
 
-DEFAULT_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "qwen.qwen3-vl-235b-a22b")
-DEFAULT_REGION = os.getenv("AWS_REGION", "ap-south-1")
 MAX_IMAGE_DIM = 1024          # longest side, keeps payload under Bedrock body limit
 JPEG_QUALITY = 85
 PDF_RENDER_DPI = 100
+
+
+class ModelTimeout(Exception):
+    """Raised when the vision model does not respond within the configured timeout."""
+
+
+class SourceFetchError(Exception):
+    """Raised when a source document could not be retrieved from its URL."""
+
+
+class PageLimitExceeded(Exception):
+    """Raised when a PDF has more pages than the configured maximum."""
 
 
 class MasterOCR:
     """Schema-driven OCR extraction engine backed by a Bedrock vision model.
 
     The engine is document-type agnostic: callers pass an inline field schema
-    describing what to extract. Extraction only — no validation.
+    describing what to extract. Extraction only — output validation lives in
+    ``utils.validation``.
     """
 
     def __init__(self, region: str | None = None):
-        # Auth uses a long-term Amazon Bedrock API key (bearer token). botocore
-        # reads AWS_BEARER_TOKEN_BEDROCK from the environment and sends it as
-        # "Authorization: Bearer <token>" instead of signing with SigV4.
+        settings = get_settings()
+
+        # Two supported auth paths, in precedence order:
+        #
+        # 1. Bedrock API key (bearer token). botocore reads
+        #    AWS_BEARER_TOKEN_BEDROCK and sends "Authorization: Bearer <token>"
+        #    instead of signing with SigV4. Convenient for local development.
+        # 2. The default boto3 credential chain, which on EC2 resolves the
+        #    attached IAM instance role. This is the production path and means
+        #    no long-lived secret ever lands on the instance.
+        #
+        # We do not hard-fail on a missing bearer token any more, because an
+        # IAM role is the preferred deployment posture.
         api_key = os.getenv(BEDROCK_API_KEY_ENV)
-        if not api_key:
-            raise RuntimeError(
-                f"{BEDROCK_API_KEY_ENV} is not set. A Bedrock API key is required "
-                "to call bedrock-runtime."
-            )
-        # Re-assert into the process environment so the value is visible to
-        # botocore even if it was only sourced from .env.
-        os.environ[BEDROCK_API_KEY_ENV] = api_key
+        if api_key:
+            # Re-assert into the process environment so the value is visible to
+            # botocore even if it was only sourced from .env.
+            os.environ[BEDROCK_API_KEY_ENV] = api_key
+
+        self.settings = settings
+        self.uses_bearer_token = bool(api_key)
+
+        boto_config = BotoConfig(
+            connect_timeout=settings.model_connect_timeout_seconds,
+            read_timeout=settings.model_timeout_seconds,
+            retries={"max_attempts": 2, "mode": "standard"},
+        )
 
         self.client = boto3.client(
             service_name="bedrock-runtime",
-            region_name=region or DEFAULT_REGION,
+            region_name=region or settings.aws_region,
+            config=boto_config,
         )
-        self.model_id = DEFAULT_MODEL_ID
+
+        if not self.uses_bearer_token and self.client._request_signer._credentials is None:
+            raise RuntimeError(
+                "No AWS credentials could be resolved for bedrock-runtime. Either set "
+                f"{BEDROCK_API_KEY_ENV} to a Bedrock API key for local development, or "
+                "attach an IAM role with Bedrock invoke permissions to the instance."
+            )
+
+        self.model_id = settings.bedrock_model_id
 
     # =========================
     # PROMPT
@@ -198,27 +237,39 @@ Rules:
         re-requesting with the confirmation token.
         """
         norm = self._normalize_url(url)
-        with httpx.Client(follow_redirects=True, timeout=60) as client:
-            resp = client.get(norm)
-            resp.raise_for_status()
-            content_type = resp.headers.get("content-type", "")
+        timeout = self.settings.fetch_timeout_seconds
+        try:
+            with httpx.Client(follow_redirects=True, timeout=timeout) as client:
+                resp = client.get(norm)
+                resp.raise_for_status()
+                content_type = resp.headers.get("content-type", "")
 
-            host = httpx.URL(norm).host or ""
-            if "text/html" in content_type and "google.com" in host:
-                token = next(
-                    (v for k, v in client.cookies.items() if k.startswith("download_warning")),
-                    None,
-                )
-                if not token:
-                    m = re.search(r"confirm=([0-9A-Za-z_\-]+)", resp.text)
-                    token = m.group(1) if m else None
-                if token:
-                    sep = "&" if "?" in norm else "?"
-                    resp = client.get(f"{norm}{sep}confirm={token}")
-                    resp.raise_for_status()
-                    content_type = resp.headers.get("content-type", "")
+                host = httpx.URL(norm).host or ""
+                if "text/html" in content_type and "google.com" in host:
+                    token = next(
+                        (v for k, v in client.cookies.items() if k.startswith("download_warning")),
+                        None,
+                    )
+                    if not token:
+                        m = re.search(r"confirm=([0-9A-Za-z_\-]+)", resp.text)
+                        token = m.group(1) if m else None
+                    if token:
+                        sep = "&" if "?" in norm else "?"
+                        resp = client.get(f"{norm}{sep}confirm={token}")
+                        resp.raise_for_status()
+                        content_type = resp.headers.get("content-type", "")
 
-            return resp.content, content_type
+                return resp.content, content_type
+        except httpx.TimeoutException as e:
+            raise SourceFetchError(
+                f"Timed out after {timeout:.0f}s fetching the source document."
+            ) from e
+        except httpx.HTTPStatusError as e:
+            raise SourceFetchError(
+                f"Source URL returned HTTP {e.response.status_code}."
+            ) from e
+        except httpx.HTTPError as e:
+            raise SourceFetchError(f"Could not fetch the source document: {e}") from e
 
     @staticmethod
     def _resolve_mime(content_type: str, url: str, raw: bytes) -> str:
@@ -242,11 +293,19 @@ Rules:
             return ct
         return "image/jpeg"
 
-    def _load_source(self, source: str, source_type: str, mime: str | None) -> tuple[bytes, str]:
+    def _load_source(self, source, source_type: str, mime: str | None) -> tuple[bytes, str]:
         """Resolve any source into (raw_bytes, mime)."""
         if source_type in ("image_url", "document_url"):
             raw, content_type = self._fetch_url(source)
             return raw, self._resolve_mime(content_type, source, raw)
+
+        if source_type == "bytes":
+            # Already-in-memory upload. There is no URL to inspect, so the
+            # filename (passed via `mime` as a hint) and the magic bytes decide.
+            if not isinstance(source, bytes | bytearray):
+                raise ValueError("source must be bytes when source_type is 'bytes'")
+            raw = bytes(source)
+            return raw, self._resolve_mime(mime or "", "", raw)
 
         if source_type == "base64":
             data = source
@@ -298,11 +357,22 @@ Rules:
         idx = int(pages) - 1
         return [idx] if 0 <= idx < total else []
 
-    def _pdf_to_images(self, raw: bytes, pages: str) -> list[str]:
-        """Render selected PDF pages to base64 JPEGs."""
+    def _pdf_to_images(self, raw: bytes, pages: str, max_pages: int | None = None) -> list[str]:
+        """Render selected PDF pages to base64 JPEGs.
+
+        ``max_pages`` caps how many pages a single request may render, which
+        bounds both latency and model spend. The cap applies to the number of
+        pages actually selected, so a 200-page PDF with ``pages="3"`` is fine.
+        """
         pdf = fitz.open(stream=raw, filetype="pdf")
         try:
             page_indices = self._parse_pages(pages, pdf.page_count)
+            if max_pages is not None and len(page_indices) > max_pages:
+                raise PageLimitExceeded(
+                    f"This request would render {len(page_indices)} pages, but the limit is "
+                    f"{max_pages}. Narrow the range with the 'pages' option, "
+                    f'for example "1-{max_pages}".'
+                )
             images = []
             for i in page_indices:
                 pix = pdf[i].get_pixmap(dpi=PDF_RENDER_DPI)
@@ -316,7 +386,7 @@ Rules:
     # =========================
     def process(
         self,
-        source: str,
+        source,
         fields: list[str],
         source_type: str = "image_url",
         schema: dict = None,
@@ -324,6 +394,7 @@ Rules:
         mime: str | None = None,
         model: str | None = None,
         return_usage: bool = False,
+        max_pages: int | None = None,
     ) -> dict | tuple[dict, dict]:
         """Extract fields from a document.
 
@@ -339,7 +410,7 @@ Rules:
 
         # Resolve to a list of image payloads (multi-page PDFs -> one per page)
         if resolved_mime == "application/pdf":
-            image_b64_list = self._pdf_to_images(raw, pages)
+            image_b64_list = self._pdf_to_images(raw, pages, max_pages=max_pages)
         else:
             image_b64_list = [self._compress_image(raw)]
 
@@ -373,16 +444,26 @@ Rules:
             }
         ]
 
-        response = self.client.invoke_model(
-            modelId=model_id,
-            body=json.dumps({
-                "messages": messages,
-                "max_tokens": 8192,   # hard limit for this model
-                "temperature": 0.0,
-            }),
-            contentType="application/json",
-            accept="application/json",
-        )
+        try:
+            response = self.client.invoke_model(
+                modelId=model_id,
+                body=json.dumps({
+                    "messages": messages,
+                    "max_tokens": 8192,   # hard limit for this model
+                    "temperature": 0.0,
+                }),
+                contentType="application/json",
+                accept="application/json",
+            )
+        except ReadTimeoutError as e:
+            raise ModelTimeout(
+                f"The vision model did not respond within "
+                f"{self.settings.model_timeout_seconds:.0f}s."
+            ) from e
+        except NoCredentialsError as e:
+            raise RuntimeError(
+                "AWS credentials are no longer resolvable for bedrock-runtime."
+            ) from e
 
         body = json.loads(response["body"].read())
 

@@ -20,7 +20,7 @@ DEFAULT_SCHEMA = Path(__file__).parent / "schemas" / "invoice.json"
 
 def flatten(value):
     """Collapse nested values into something a CSV cell can hold."""
-    if isinstance(value, (dict, list)):
+    if isinstance(value, dict | list):
         return json.dumps(value, ensure_ascii=False)
     return value
 
