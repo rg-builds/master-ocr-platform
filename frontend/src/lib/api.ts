@@ -2,11 +2,21 @@
  * Client for the MasterOCR API.
  *
  * The base URL is empty by default, meaning same-origin. In production nginx
- * serves the frontend and proxies API paths, so relative requests just work. For
- * local development, point NEXT_PUBLIC_API_BASE_URL at the uvicorn port.
+ * serves the frontend and proxies API paths, so relative requests from the
+ * browser just work. For local development, point NEXT_PUBLIC_API_BASE_URL at
+ * the uvicorn port.
  */
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+
+/**
+ * Base URL for fetches made from Server Components (e.g. the examples page).
+ * These run inside the Next.js container itself, not the browser, so a
+ * same-origin relative URL has no origin to resolve against and nginx is never
+ * in the loop. API_INTERNAL_BASE_URL should point directly at the backend
+ * service on the container network (e.g. http://backend:8000).
+ */
+const SERVER_API_BASE = process.env.API_INTERNAL_BASE_URL ?? API_BASE;
 
 export type FieldSpec = {
   description?: string;
@@ -77,7 +87,8 @@ export class ApiError extends Error {
 }
 
 function url(path: string): string {
-  return `${API_BASE}${path}`;
+  const base = typeof window === "undefined" ? SERVER_API_BASE : API_BASE;
+  return `${base}${path}`;
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

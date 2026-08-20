@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: .
+    env_file:
+      - .env
+    environment:
+      MASTER_OCR_CORS_ORIGINS: ${MASTER_OCR_CORS_ORIGINS:-http://localhost}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    environment:
+      # Reaches the backend directly on the container network, for Server
+      # Component fetches that don't go through nginx (see frontend/src/lib/api.ts).
+      API_INTERNAL_BASE_URL: http://backend:8000
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
