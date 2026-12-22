@@ -1,0 +1,1097 @@
+[
+ {
+  "id": "restaurant-gst-invoice-navi-mumbai",
+  "title": "Restaurant GST tax invoice",
+  "blurb": "Thermal-printed tax invoice with five items and a CGST/SGST split, photographed in hand at the table.",
+  "place": "Navi Mumbai",
+  "era": "2026",
+  "tags": [
+   "india",
+   "gst",
+   "thermal",
+   "photo"
+  ],
+  "image": "/bills/restaurant-gst-invoice-navi-mumbai.jpg",
+  "thumb": "/bills/thumbs/restaurant-gst-invoice-navi-mumbai.jpg",
+  "width": 1054,
+  "height": 1400,
+  "thumbWidth": 422,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Sakurakat",
+   "license": "CC0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bill_Vishwanand_2026-01-28.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "tax_invoice",
+    "handwritten": false,
+    "language": "English",
+    "supplier": {
+     "name": "HOTEL VISHWANAND",
+     "address": "Om Chanakya CHS Ltd, Sec:6, CBD Belapur, Navi Mumbai",
+     "gstin": "27AACFH6768G1Z4",
+     "phone": "9653245007, 9082931031"
+    },
+    "buyer_name": null,
+    "bill_number": "273",
+    "bill_date": "2026-01-28",
+    "currency": "INR",
+    "line_items": [
+     {
+      "description": "VEG BIRYANI",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 152.38,
+      "amount": 152.38
+     },
+     {
+      "description": "TRIPLE SEZ FRIED RICE",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 200.0,
+      "amount": 200.0
+     },
+     {
+      "description": "MISAL PAV",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 76.19,
+      "amount": 76.19
+     },
+     {
+      "description": "COLD DRINKS 200ML",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 23.81,
+      "amount": 23.81
+     },
+     {
+      "description": "COLD DRINKS 500ML",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 47.62,
+      "amount": 47.62
+     }
+    ],
+    "taxable_value": 500.0,
+    "cgst": 12.5,
+    "sgst": 12.5,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 525.0,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "No buyer name shown. Table number 21; W. No. 2; time 03:11 PM."
+   },
+   "processingTime": 6.28,
+   "totalTokens": 2682
+  }
+ },
+ {
+  "id": "handwritten-mess-receipt-kota",
+  "title": "Handwritten mess & tiffin receipt",
+  "blurb": "Pre-printed receipt book filled in by hand: customer name, service period and amount. Bill number partly hidden by the uploader.",
+  "place": "Kota",
+  "era": "2024",
+  "tags": [
+   "india",
+   "handwritten",
+   "photo"
+  ],
+  "image": "/bills/handwritten-mess-receipt-kota.jpg",
+  "thumb": "/bills/thumbs/handwritten-mess-receipt-kota.jpg",
+  "width": 1050,
+  "height": 1400,
+  "thumbWidth": 420,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Virath guru",
+   "license": "CC0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foodmessbillmarch.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": true,
+    "language": "English, Hindi",
+    "supplier": {
+     "name": "Gaurav Food Mess & Tiffin Centre",
+     "address": "H.No. 617/618, Mahaveer Nagar 1st, Kota",
+     "gstin": null,
+     "phone": "8875533660"
+    },
+    "buyer_name": "Aman",
+    "bill_number": "8285",
+    "bill_date": "2024-02-16",
+    "currency": "INR",
+    "line_items": [],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 3300,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Handwritten service period appears to be 16/02/24 to 22/03/24. The receipt number and some handwriting are unclear."
+   },
+   "processingTime": 6.05,
+   "totalTokens": 2464
+  },
+  "review": {
+   "summary": "The engine read the amount as ₹3,300. The bill says ₹3,800: the 8 is written over a 3. This is exactly why handwritten amounts get a quick human look before posting.",
+   "corrections": [
+    {
+     "label": "Total",
+     "read": "₹3,300",
+     "actual": "₹3,800"
+    }
+   ]
+  }
+ },
+ {
+  "id": "electricity-bill-kannada-bengaluru",
+  "title": "Electricity bill in Kannada",
+  "blurb": "Long thermal bill from a handheld meter-reading printer, mostly in Kannada, with fixed and energy charges, tax and subsidy lines.",
+  "place": "Bengaluru",
+  "era": "2026",
+  "tags": [
+   "india",
+   "regional",
+   "thermal",
+   "utility",
+   "photo"
+  ],
+  "image": "/bills/electricity-bill-kannada-bengaluru.jpg",
+  "thumb": "/bills/thumbs/electricity-bill-kannada-bengaluru.jpg",
+  "width": 1054,
+  "height": 1400,
+  "thumbWidth": 422,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Gpkp",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Electricity_meter_bill_(BESCOM)_Bengaluru_(2026).jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "utility_bill",
+    "handwritten": false,
+    "language": "Kannada, English",
+    "supplier": {
+     "name": "BESCOM",
+     "address": null,
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": "K.V.N.N.S. DWARAKA",
+    "bill_number": "14240826A130279",
+    "bill_date": "2026-10-13",
+    "currency": "INR",
+    "line_items": [
+     {
+      "description": "Fixed charges",
+      "hsn_sac": null,
+      "quantity": 4.0,
+      "rate": 150.0,
+      "amount": 600.0
+     },
+     {
+      "description": "Energy charges",
+      "hsn_sac": null,
+      "quantity": 127.0,
+      "rate": 5.8,
+      "amount": 736.6
+     },
+     {
+      "description": "FPPCA charges",
+      "hsn_sac": null,
+      "quantity": 127.0,
+      "rate": -0.34,
+      "amount": -43.18
+     },
+     {
+      "description": "P&G surcharge (GOK portion)",
+      "hsn_sac": null,
+      "quantity": 127.0,
+      "rate": 0.35,
+      "amount": 44.45
+     },
+     {
+      "description": "Tax at 9%",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": 9.0,
+      "amount": 66.29
+     },
+     {
+      "description": "Fixed charges (Jyothi subsidy calculation)",
+      "hsn_sac": null,
+      "quantity": 4.0,
+      "rate": 150.0,
+      "amount": 600.0
+     },
+     {
+      "description": "Energy charges (Jyothi subsidy calculation)",
+      "hsn_sac": null,
+      "quantity": 58.0,
+      "rate": 5.8,
+      "amount": 336.4
+     },
+     {
+      "description": "FPPCA charges (Jyothi subsidy calculation)",
+      "hsn_sac": null,
+      "quantity": 58.0,
+      "rate": -0.34,
+      "amount": -19.72
+     },
+     {
+      "description": "P&G surcharge (GOK portion; Jyothi subsidy calculation)",
+      "hsn_sac": null,
+      "quantity": 58.0,
+      "rate": 0.35,
+      "amount": 20.3
+     },
+     {
+      "description": "Tax at 9% (Jyothi subsidy calculation)",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": 9.0,
+      "amount": 30.28
+     },
+     {
+      "description": "FY25 true-up charges (EC)",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 79.99
+     },
+     {
+      "description": "FY25 true-up charges (TAX)",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 7.2
+     },
+     {
+      "description": "FY25 true-up charges (GJ SUB)",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": -32.48
+     },
+     {
+      "description": "FY25 true-up charges (GJ TAX)",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": -2.92
+     },
+     {
+      "description": "Arrears",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": -7.0
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 482.0,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "The bill shows a current bill amount of 436.90 and net payable of 482.00 after FY25 true-up adjustments and arrears. Due date: 27/10/2026. Consumption: 127 units; Jyothi subsidy calculation is also shown."
+   },
+   "processingTime": 18.56,
+   "totalTokens": 4509
+  }
+ },
+ {
+  "id": "invoice-with-handwritten-receipt-puducherry",
+  "title": "Printed invoice with handwritten receipt",
+  "blurb": "Typed invoice with a handwritten receipt slip, stamp and signature on top: two documents in one scan.",
+  "place": "Puducherry",
+  "era": "2014",
+  "tags": [
+   "india",
+   "handwritten",
+   "printed"
+  ],
+  "image": "/bills/invoice-with-handwritten-receipt-puducherry.jpg",
+  "thumb": "/bills/thumbs/invoice-with-handwritten-receipt-puducherry.jpg",
+  "width": 990,
+  "height": 1400,
+  "thumbWidth": 396,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Alliance française de Pondichéry",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Facture_et_re%C3%A7u_1.png"
+  },
+  "result": {
+   "data": {
+    "document_type": "tax_invoice",
+    "handwritten": true,
+    "language": "English and French",
+    "supplier": {
+     "name": "Alliance française de Pondichéry",
+     "address": "No. 58, Suffren street, Pondicherry 605 001",
+     "gstin": null,
+     "phone": "0413 - 2338146, 2334351"
+    },
+    "buyer_name": "Lionel Scheepmans (Wikipedia)",
+    "bill_number": "320/10/2014/OL/DC",
+    "bill_date": "2014-10-23",
+    "currency": "INR",
+    "line_items": [
+     {
+      "description": "Utilization of classroom",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 1500,
+      "amount": 1500
+     },
+     {
+      "description": "Utilization of media library",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 2500,
+      "amount": 2500
+     }
+    ],
+    "taxable_value": 4000,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 4000,
+    "amount_in_words": "Four thousand",
+    "payment_mode": null,
+    "notes": "A handwritten receipt overlay is numbered 4597 and records receipt of 4,000 for utilization of the classroom and media library. Signed and stamped; payment mode is not shown."
+   },
+   "processingTime": 6.23,
+   "totalTokens": 2534
+  }
+ },
+ {
+  "id": "prepaid-auto-receipt-kollam",
+  "title": "Prepaid auto receipt, English & Malayalam",
+  "blurb": "Printed coupon with fare, vehicle number and time, in two scripts.",
+  "place": "Kollam",
+  "era": "2018",
+  "tags": [
+   "india",
+   "regional",
+   "photo"
+  ],
+  "image": "/bills/prepaid-auto-receipt-kollam.jpg",
+  "thumb": "/bills/thumbs/prepaid-auto-receipt-kollam.jpg",
+  "width": 1100,
+  "height": 1400,
+  "thumbWidth": 440,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Arunvrparavur",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kollam_prepaid_autorickshaw_receipt,_Dec_2018.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": false,
+    "language": "English and Malayalam",
+    "supplier": {
+     "name": "City Traffic Police, Kollam",
+     "address": null,
+     "gstin": null,
+     "phone": "0474-2745298, 9497930863, 9497987031"
+    },
+    "buyer_name": null,
+    "bill_number": "69199",
+    "bill_date": "2018-12-15",
+    "currency": "INR",
+    "line_items": [
+     {
+      "description": "Prepaid auto fare from Railway Station, Kollam to KSRTC Stand Jn.",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": 27,
+      "amount": 27
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 27,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Coupon ₹2 is printed near the top. The receipt shows the vehicle as 9583 - KL2 AG 9583 and the time as 7:16:19 AM."
+   },
+   "processingTime": 5.33,
+   "totalTokens": 2487
+  }
+ },
+ {
+  "id": "handwritten-receipt-bombay-1946",
+  "title": "Handwritten receipt with stamp",
+  "blurb": "Printed receipt form filled in by hand in ink, with an impressed duty stamp and signature.",
+  "place": "Bombay",
+  "era": "1946",
+  "tags": [
+   "india",
+   "handwritten",
+   "old"
+  ],
+  "image": "/bills/handwritten-receipt-bombay-1946.jpg",
+  "thumb": "/bills/thumbs/handwritten-receipt-bombay-1946.jpg",
+  "width": 1400,
+  "height": 866,
+  "thumbWidth": 560,
+  "thumbHeight": 346,
+  "credit": {
+   "author": "R.D. Sethna Scholarship Fund & Government of India.",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:India_1946_receipt_impressed_duty_stamp.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": true,
+    "language": "English",
+    "supplier": {
+     "name": "The R. D. Sethna Scholarship Fund",
+     "address": null,
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": "Mr. Rustom C. Degamwala",
+    "bill_number": "814",
+    "bill_date": "1946-05-17",
+    "currency": "INR",
+    "line_items": [
+     {
+      "description": "First instalment of the loan scholarship",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 25
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 25,
+    "amount_in_words": "Twenty five only",
+    "payment_mode": null,
+    "notes": "Issued in Bombay. Loan scholarship agreement dated 14 November 1940. One anna revenue stamp affixed; payment mode is not clearly selected."
+   },
+   "processingTime": 6.22,
+   "totalTokens": 2155
+  }
+ },
+ {
+  "id": "handwritten-hundi-bombay-1951",
+  "title": "Handwritten hundi (bill of exchange)",
+  "blurb": "Stamp paper with handwritten names, amount and due date: the kind of cursive that's hard to type up.",
+  "place": "Bombay",
+  "era": "1951",
+  "tags": [
+   "india",
+   "handwritten",
+   "old"
+  ],
+  "image": "/bills/handwritten-hundi-bombay-1951.jpg",
+  "thumb": "/bills/thumbs/handwritten-hundi-bombay-1951.jpg",
+  "width": 1007,
+  "height": 614,
+  "thumbWidth": 560,
+  "thumbHeight": 341,
+  "credit": {
+   "author": "British Government",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:1951_Bombay_Province_Rs_2500_Hundi.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "other",
+    "handwritten": true,
+    "language": "English",
+    "supplier": {
+     "name": "K. Lachhmandas Kinger",
+     "address": null,
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": "Seth Mangoomal Bhagwandas",
+    "bill_number": "1092",
+    "bill_date": "1951-04-12",
+    "currency": "INR",
+    "line_items": [],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 2500,
+    "amount_in_words": "Two Thousand Five Hundred only",
+    "payment_mode": "Cash",
+    "notes": "Hundi (bill of exchange), payable 86 days after date; due date handwritten as 10-7-1951. Marked 6 annas. Amount stated as value received in cash."
+   },
+   "processingTime": 7.09,
+   "totalTokens": 2400
+  }
+ },
+ {
+  "id": "handwritten-grocer-bill-1970",
+  "title": "Handwritten grocer's bill, 10 lines",
+  "blurb": "Ten handwritten line items and a total on a shop's bill pad, with a rubber stamp across it.",
+  "place": "Southsea, UK",
+  "era": "1970",
+  "tags": [
+   "handwritten",
+   "photo"
+  ],
+  "image": "/bills/handwritten-grocer-bill-1970.jpg",
+  "thumb": "/bills/thumbs/handwritten-grocer-bill-1970.jpg",
+  "width": 933,
+  "height": 1400,
+  "thumbWidth": 373,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Tim Sheerman-Chase",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Receipt_from_Sir_Alec_Rose,_Fruiterer_-_53632044650.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "cash_memo",
+    "handwritten": true,
+    "language": "English",
+    "supplier": {
+     "name": "Sir Alec Rose",
+     "address": "38 Osborne Road, Southsea",
+     "gstin": null,
+     "phone": "26036"
+    },
+    "buyer_name": null,
+    "bill_number": null,
+    "bill_date": "1970-08-01",
+    "currency": "GBP",
+    "line_items": [
+     {
+      "description": "Av. pears",
+      "hsn_sac": null,
+      "quantity": 2,
+      "rate": null,
+      "amount": 0.4
+     },
+     {
+      "description": "Pepper (lb)",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": null,
+      "amount": 0.075
+     },
+     {
+      "description": "Pots (lb)",
+      "hsn_sac": null,
+      "quantity": 6,
+      "rate": null,
+      "amount": 0.2
+     },
+     {
+      "description": "Runners (lb)",
+      "hsn_sac": null,
+      "quantity": 5,
+      "rate": null,
+      "amount": 0.3125
+     },
+     {
+      "description": "Parsley",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 0.025
+     },
+     {
+      "description": "Oranges",
+      "hsn_sac": null,
+      "quantity": 3,
+      "rate": null,
+      "amount": 0.125
+     },
+     {
+      "description": "Tomatoes (lb)",
+      "hsn_sac": null,
+      "quantity": 2,
+      "rate": null,
+      "amount": 0.2
+     },
+     {
+      "description": "Watercress",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 0.0375
+     },
+     {
+      "description": "Lettuce",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": null,
+      "amount": 0.05
+     },
+     {
+      "description": "Melon",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 0.25
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 1.675,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Amounts are written in pre-decimal British currency. The total appears to read £1 13s 6d, while the listed item amounts appear to add to £1 13s 0d. A handwritten buyer line is present but unclear."
+   },
+   "processingTime": 18.67,
+   "totalTokens": 4712
+  }
+ },
+ {
+  "id": "handwritten-invoice-1894",
+  "title": "Handwritten invoice on letterhead",
+  "blurb": "Ornate printed letterhead with the line item, amount and receipt written by hand.",
+  "place": "New York",
+  "era": "1894",
+  "tags": [
+   "handwritten",
+   "old"
+  ],
+  "image": "/bills/handwritten-invoice-1894.jpg",
+  "thumb": "/bills/thumbs/handwritten-invoice-1894.jpg",
+  "width": 1400,
+  "height": 1135,
+  "thumbWidth": 560,
+  "thumbHeight": 454,
+  "credit": {
+   "author": "Unknown author",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:1894-11-12_Goodyear_India_Rubber_Glove_Manufacturing_Company_receipt.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "other",
+    "handwritten": true,
+    "language": "English",
+    "supplier": {
+     "name": "Goodyear's India Rubber Man'f'g Co.",
+     "address": "503 & 505 Broadway; 155 Broadway, New York. Factories: Naugatuck, Conn.",
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": "Messrs. Townsend Young, Son",
+    "bill_number": null,
+    "bill_date": "1894-11-22",
+    "currency": "USD",
+    "line_items": [
+     {
+      "description": "Handwritten item, partially illegible; appears to read “1 [box?] coat … age 9 to order.”",
+      "hsn_sac": null,
+      "quantity": 1,
+      "rate": null,
+      "amount": 10.0
+     }
+    ],
+    "taxable_value": 10.0,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": -0.15,
+    "total_amount": 9.85,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "The handwritten amount appears to show $10.00, a $0.15 deduction, and $9.85 net. A received-payment stamp is present; handwritten terms appear to say “Net 30 days.”"
+   },
+   "processingTime": 8.61,
+   "totalTokens": 3031
+  }
+ },
+ {
+  "id": "handwritten-seed-invoice-1899",
+  "title": "Seed merchant's invoice",
+  "blurb": "Old printed invoice with handwritten items, prices and a signature.",
+  "place": "Seattle",
+  "era": "1899",
+  "tags": [
+   "handwritten",
+   "old"
+  ],
+  "image": "/bills/handwritten-seed-invoice-1899.jpg",
+  "thumb": "/bills/thumbs/handwritten-seed-invoice-1899.jpg",
+  "width": 1000,
+  "height": 591,
+  "thumbWidth": 560,
+  "thumbHeight": 331,
+  "credit": {
+   "author": "Malmo Nursery Company",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Malmo_%26_Co_receipt,_1899_(MOHAI_11884).jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "other",
+    "handwritten": false,
+    "language": "English",
+    "supplier": {
+     "name": "Malmo & Co. / Woodland Seed and Floral Co.",
+     "address": "Office and Retail Department, 916 Second Ave., Seattle, Wash.",
+     "gstin": null,
+     "phone": "Pike 39"
+    },
+    "buyer_name": "Miss Collins",
+    "bill_number": "189",
+    "bill_date": "1899-03-01",
+    "currency": "USD",
+    "line_items": [
+     {
+      "description": "Bunches violets",
+      "hsn_sac": null,
+      "quantity": 12,
+      "rate": 0.3333,
+      "amount": 4.0
+     },
+     {
+      "description": "Strings smilax",
+      "hsn_sac": null,
+      "quantity": 3,
+      "rate": null,
+      "amount": 1.0
+     }
+    ],
+    "taxable_value": 5.0,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 5.0,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Buyer address: 702 Minor Ave. Items and amounts are typewritten. Marked paid Mar. 9, 1899."
+   },
+   "processingTime": 6.97,
+   "totalTokens": 2363
+  }
+ },
+ {
+  "id": "handwritten-letter-receipt-1969",
+  "title": "Receipt written as a letter",
+  "blurb": "No table at all: the amount and purpose are in a handwritten sentence on letterhead.",
+  "place": "London",
+  "era": "1969",
+  "tags": [
+   "handwritten",
+   "photo"
+  ],
+  "image": "/bills/handwritten-letter-receipt-1969.jpg",
+  "thumb": "/bills/thumbs/handwritten-letter-receipt-1969.jpg",
+  "width": 1050,
+  "height": 1400,
+  "thumbWidth": 420,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Eric Holder",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abbott_and_Holder_receipt_-_21_August_1969.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": true,
+    "language": "English",
+    "supplier": {
+     "name": "Abbott and Holder",
+     "address": "73 Castelnau, Barnes, S.W.13",
+     "gstin": null,
+     "phone": "748 2416/2142"
+    },
+    "buyer_name": "Dr M Johnston",
+    "bill_number": null,
+    "bill_date": "1969-08-22",
+    "currency": "GBP",
+    "line_items": [
+     {
+      "description": "Painting of an old man by Russian School",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 36
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 36,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Handwritten receipt; amount appears as £36.0.0 in pre-decimal currency notation. Signature and some handwriting are unclear."
+   },
+   "processingTime": 7.73,
+   "totalTokens": 2684
+  }
+ },
+ {
+  "id": "handwritten-taxi-receipt",
+  "title": "Handwritten tally of amounts",
+  "blurb": "Just numbers written down and added up on the back of a slip. The engine reads the total.",
+  "place": "Germany",
+  "era": "2026",
+  "tags": [
+   "handwritten",
+   "photo"
+  ],
+  "image": "/bills/handwritten-taxi-receipt.jpg",
+  "thumb": "/bills/thumbs/handwritten-taxi-receipt.jpg",
+  "width": 478,
+  "height": 893,
+  "thumbWidth": 300,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Wosch21149",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Handschriftlicher_Gastst%C3%A4ttenbeleg.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": true,
+    "language": "German, English",
+    "supplier": {
+     "name": "HANSA-TAXI",
+     "address": null,
+     "gstin": null,
+     "phone": "040 - 211 211"
+    },
+    "buyer_name": null,
+    "bill_number": null,
+    "bill_date": null,
+    "currency": null,
+    "line_items": [],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 52.9,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Handwritten amounts appear above the total; some entries are unclear. Printed text includes “Hamburgs guter Ruf” and “www.Taxi211211.de”."
+   },
+   "processingTime": 7.93,
+   "totalTokens": 2513
+  }
+ },
+ {
+  "id": "handwritten-cafe-bill",
+  "title": "Handwritten café bill",
+  "blurb": "Printed bill pad in two languages with items and prices written in by hand.",
+  "place": "Glasgow",
+  "era": "2020s",
+  "tags": [
+   "handwritten",
+   "photo"
+  ],
+  "image": "/bills/handwritten-cafe-bill.jpg",
+  "thumb": "/bills/thumbs/handwritten-cafe-bill.jpg",
+  "width": 1053,
+  "height": 1400,
+  "thumbWidth": 421,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Pink Peacock",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pink_Peacock_receipt.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "cash_memo",
+    "handwritten": true,
+    "language": "English, Yiddish",
+    "supplier": {
+     "name": "Pink Peacock",
+     "address": "451 Victoria Road, Glasgow, G42 8RW",
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": null,
+    "bill_number": null,
+    "bill_date": null,
+    "currency": "GBP",
+    "line_items": [
+     {
+      "description": "Poppyseed bagel with cream cheese",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 3
+     },
+     {
+      "description": "Coffee",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 2
+     }
+    ],
+    "taxable_value": null,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 5,
+    "amount_in_words": null,
+    "payment_mode": null,
+    "notes": "Items and amounts are handwritten. The form labels prices and total as suggested; total shown is £5."
+   },
+   "processingTime": 4.72,
+   "totalTokens": 2324
+  }
+ },
+ {
+  "id": "supermarket-thermal-receipt-german",
+  "title": "Supermarket receipt in German",
+  "blurb": "Eight items, tax breakdown and change on a thermal till roll, in German.",
+  "place": "Schweinfurt",
+  "era": "2007",
+  "tags": [
+   "thermal",
+   "regional"
+  ],
+  "image": "/bills/supermarket-thermal-receipt-german.jpg",
+  "thumb": "/bills/thumbs/supermarket-thermal-receipt-german.jpg",
+  "width": 636,
+  "height": 1400,
+  "thumbWidth": 254,
+  "thumbHeight": 560,
+  "credit": {
+   "author": "Lkawer",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kassenbon.jpg"
+  },
+  "result": {
+   "data": {
+    "document_type": "receipt",
+    "handwritten": false,
+    "language": "German",
+    "supplier": {
+     "name": "E-center / EDEKA Handelsgesellschaft Nordbayern-Sachsen-Thüringen mbH",
+     "address": "Oskar-von-Miller-Str. 6, Schweinfurt",
+     "gstin": null,
+     "phone": null
+    },
+    "buyer_name": null,
+    "bill_number": "37589",
+    "bill_date": "2007-12-08",
+    "currency": "EUR",
+    "line_items": [
+     {
+      "description": "RADIESCHEN",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 0.59
+     },
+     {
+      "description": "KAESEAUFSCH.",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 1.39
+     },
+     {
+      "description": "BAUCHSPECK",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 1.19
+     },
+     {
+      "description": "BAUCHSPECK",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 1.19
+     },
+     {
+      "description": "DORNFELDER",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 0.99
+     },
+     {
+      "description": "CLEMENTINEN",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 2.49
+     },
+     {
+      "description": "L&M BLUE",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 3.5
+     },
+     {
+      "description": "L&M BLUE",
+      "hsn_sac": null,
+      "quantity": null,
+      "rate": null,
+      "amount": 3.5
+     }
+    ],
+    "taxable_value": 13.11,
+    "cgst": null,
+    "sgst": null,
+    "igst": null,
+    "other_charges": null,
+    "total_amount": 14.84,
+    "amount_in_words": null,
+    "payment_mode": "Cash",
+    "notes": "VAT shown as 7%: EUR 0.45 and 19%: EUR 1.28 (total VAT EUR 1.73). EUR 50.00 tendered; change EUR 35.16."
+   },
+   "processingTime": 15.86,
+   "totalTokens": 2577
+  }
+ }
+]

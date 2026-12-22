@@ -10,8 +10,8 @@ const BUTTON_BASE =
   "font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS = {
-  primary: "bg-accent text-canvas hover:bg-accent-hover font-semibold",
-  secondary: "border border-border-strong bg-surface-2 text-ink hover:border-accent",
+  primary: "bg-accent text-white hover:bg-accent-hover font-semibold shadow-sm",
+  secondary: "border border-border-strong bg-surface text-ink hover:border-accent",
   ghost: "text-ink-muted hover:text-ink hover:bg-surface-2",
 } as const;
 
@@ -43,7 +43,7 @@ export function Card({
   return (
     <div
       className={cx(
-        "rounded-lg border border-border bg-surface p-5 transition-colors",
+        "rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(23,32,51,0.04)] transition-colors",
         className,
       )}
     >
@@ -73,7 +73,7 @@ export function Section({
         {(eyebrow || title || lead) && (
           <header className="mb-12 max-w-2xl">
             {eyebrow && (
-              <p className="mb-3 font-mono text-xs tracking-widest text-accent uppercase">
+              <p className="mb-3 text-xs font-semibold tracking-widest text-accent uppercase">
                 {eyebrow}
               </p>
             )}
@@ -106,7 +106,7 @@ export function JsonBlock({
     <pre
       aria-label={label}
       className={cx(
-        "scrollbar-slim overflow-auto rounded-md bg-canvas p-4 font-mono text-[12.5px] leading-relaxed",
+        "scrollbar-slim overflow-auto rounded-md bg-code p-4 font-mono text-[12.5px] leading-relaxed text-code-ink",
         className,
       )}
     >
@@ -140,7 +140,7 @@ function highlight(text: string): ReactNode[] {
     else if (str) color = "text-[#a5d6ff]";
     else if (num) color = "text-[#f0b072]";
     else if (bool) color = "text-[#d2a8ff]";
-    else if (nul) color = "text-ink-faint";
+    else if (nul) color = "text-[#8b949e]";
 
     nodes.push(
       <span key={key++} className={color}>

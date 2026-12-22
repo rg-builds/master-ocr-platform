@@ -1,27 +1,34 @@
 @import "tailwindcss";
 
 /*
-  Dark-first palette. The product is a developer tool, so the surface reads like
-  an editor rather than a marketing site, and JSON is the hero content.
+  Light "accountant's desk" palette: paper canvas, ink-navy text, ledger green
+  for passed checks, amber for things to look at, highlighter yellow for fields
+  read off a bill. Code and JSON stay on a dark panel for developers.
 */
 @theme {
-  --color-canvas: #0a0c10;
-  --color-surface: #11141b;
-  --color-surface-2: #161a23;
-  --color-border: #232834;
-  --color-border-strong: #2f3542;
+  --color-canvas: #f7f5ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1eee6;
+  --color-border: #e4dfd3;
+  --color-border-strong: #cfc7b6;
 
-  --color-ink: #e8ecf4;
-  --color-ink-muted: #9aa4b8;
-  --color-ink-faint: #6b7488;
+  --color-ink: #172033;
+  --color-ink-muted: #475267;
+  --color-ink-faint: #626c7e;
 
-  --color-accent: #4f9cf9;
-  --color-accent-hover: #6badfb;
-  --color-accent-soft: #16243a;
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-soft: #e7edfb;
 
-  --color-good: #3fb950;
-  --color-warn: #d29922;
-  --color-bad: #f85149;
+  --color-good: #15803d;
+  --color-good-soft: #e6f4ea;
+  --color-warn: #b45309;
+  --color-warn-soft: #fdf1e3;
+  --color-bad: #b91c1c;
+  --color-highlight: #fde68a;
+
+  --color-code: #0f172a;
+  --color-code-ink: #e2e8f0;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
@@ -58,6 +65,38 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* A thin scan line that sweeps a bill in the hero. Disabled by reduced motion above. */
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(var(--scan-distance, 420px)); opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@utility animate-scan {
+  animation: scan 3.6s ease-in-out infinite;
+}
+
+@utility animate-rise {
+  animation: rise 0.45s ease-out both;
+}
+
+/* Faint ruled-ledger lines for section backgrounds. */
+@utility ledger {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgba(23, 32, 51, 0.05) 31px,
+    rgba(23, 32, 51, 0.05) 32px
+  );
 }
 
 @utility scrollbar-slim {

@@ -281,7 +281,7 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
 function Header({ demoInfo }: { demoInfo: DemoInfo | null }) {
   return (
     <div className="flex flex-col gap-1">
-      <h1 className="text-2xl font-semibold tracking-tight">Live demo</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Developer playground</h1>
       <p className="text-sm text-ink-muted">
         Upload a document or pick a sample, describe the JSON you want, and run it. No signup, no
         API key.
