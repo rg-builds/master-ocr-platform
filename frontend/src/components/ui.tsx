@@ -33,6 +33,15 @@ export function ButtonLink({
   return <Link className={cx(BUTTON_BASE, VARIANTS[variant], className)} {...props} />;
 }
 
+/** Button-styled plain link, for wa.me, tel: and mailto: targets. */
+export function ButtonAnchor({
+  variant = "primary",
+  className,
+  ...props
+}: ComponentProps<"a"> & { variant?: Variant }) {
+  return <a className={cx(BUTTON_BASE, VARIANTS[variant], className)} {...props} />;
+}
+
 export function Card({
   className,
   children,

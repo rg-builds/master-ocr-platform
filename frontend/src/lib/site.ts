@@ -14,6 +14,27 @@ export function whatsappLink(message: string): string | null {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+/** Phone number in international format without "+", e.g. 919876543210. */
+export const CONTACT_PHONE = (process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "").replace(/\D/g, "");
+export const CONTACT_EMAIL = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
+
+/** "919876543210" -> "+91 98765 43210"; other formats are shown as "+<digits>". */
+export function formatPhone(digits: string): string {
+  const india = /^91(\d{5})(\d{5})$/.exec(digits);
+  return india ? `+91 ${india[1]} ${india[2]}` : `+${digits}`;
+}
+
+export const FOUNDER = {
+  name: "Rishi Gandhi",
+  initials: "RG",
+  credentials: "IIT Delhi graduate · AI engineer",
+  bio: [
+    "I build AI systems that read documents in production, from KYC papers and ID cards to invoices. " +
+      "MasterOCR brings that to CA firms, so your team checks entries instead of typing them.",
+    "During the pilot you deal with me directly. Send your hardest bills, tell me what's wrong, and I'll fix it.",
+  ],
+} as const;
+
 export const WHATSAPP_HELLO =
   "Hi, I'm a CA and I saw MasterOCR. I'd like to try it on my clients' bills.";
 
