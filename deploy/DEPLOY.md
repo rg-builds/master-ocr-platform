@@ -53,9 +53,8 @@ cp .env.example .env
 Edit `.env` and set, at minimum:
 
 ```bash
-# Bedrock access — omit AWS_BEARER_TOKEN_BEDROCK entirely if using an IAM
-# instance role (recommended on EC2).
-AWS_REGION=ap-south-1
+# Vision model (OpenAI by default; see "Vision model provider" below).
+OPENAI_API_KEY=<your OpenAI project key>
 
 # Required in production — without this the API generates a random key on
 # every restart and only logs it once.
@@ -118,11 +117,13 @@ docker compose down
   `API_INTERNAL_BASE_URL=http://backend:8000`, set in `docker-compose.yml` and
   read by `frontend/src/lib/api.ts` only for server-side fetches.
 
-## Known issue outside this deploy setup
+## Vision model provider
 
-A live extraction currently fails with `ValidationException: Operation not
-allowed` from Bedrock — this is an AWS account/model-access issue, not
-something in the container setup. Enable model access for
-`qwen.qwen3-vl-235b-a22b` in the Bedrock console (Model access) in the region
-set by `AWS_REGION`, or confirm the model is actually available in that
-region, before relying on this in production.
+The backend calls OpenAI (`gpt-6-luna`) by default; set `OPENAI_API_KEY` in
+`.env`. Use a dedicated OpenAI project key with a monthly spend limit, since the
+public demo endpoint spends from it (it is rate limited per client address).
+
+To go back to Bedrock, set `MASTER_OCR_PROVIDER=bedrock` (and optionally
+`MASTER_OCR_MODEL`); the IAM instance role described in step 1 then supplies the
+credentials. A new AWS account may have Bedrock quotas of 0, which shows up as
+`ValidationException: Operation not allowed` until AWS raises them.

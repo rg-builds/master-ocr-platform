@@ -21,6 +21,10 @@ logger = logging.getLogger("master-ocr.config")
 
 MB = 1024 * 1024
 
+PROVIDERS = ("openai", "bedrock")
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
+DEFAULT_BEDROCK_MODEL = "qwen.qwen3-vl-235b-a22b"
+
 
 def _env_str(name: str, default: str) -> str:
     value = os.getenv(name)
@@ -120,25 +124,41 @@ class Settings(BaseModel):
     # ---- timeouts ----
     model_timeout_seconds: float = Field(
         default=120.0,
-        description="Read timeout for a single Bedrock invocation",
+        description="Read timeout for a single vision model call",
     )
     model_connect_timeout_seconds: float = Field(
         default=10.0,
-        description="Connect timeout for the Bedrock client",
+        description="Connect timeout for the vision model client",
     )
     fetch_timeout_seconds: float = Field(
         default=30.0,
         description="Timeout for fetching a source document by URL",
     )
 
-    # ---- bedrock ----
-    bedrock_model_id: str = Field(
-        default="qwen.qwen3-vl-235b-a22b",
-        description="Default vision model id",
+    # ---- vision model ----
+    provider: str = Field(
+        default="openai",
+        description="Vision model provider: 'openai' or 'bedrock'",
+    )
+    model_id: str = Field(
+        default=DEFAULT_OPENAI_MODEL,
+        description="Default vision model id for the selected provider",
+    )
+    allowed_models: tuple[str, ...] = Field(
+        default=(),
+        description=(
+            "Model ids a caller may pick with the 'model' option. The default "
+            "model is always allowed; anything else is rejected, so a public "
+            "caller cannot switch the request to a more expensive model."
+        ),
+    )
+    openai_base_url: str = Field(
+        default="https://api.openai.com/v1",
+        description="Base URL of the OpenAI-compatible API",
     )
     aws_region: str = Field(
         default="ap-south-1",
-        description="Region hosting the vision model",
+        description="Region hosting the Bedrock model (bedrock provider only)",
     )
 
     def limits_for(self, *, demo: bool) -> RequestLimits:
@@ -174,6 +194,19 @@ def load_settings() -> Settings:
         keys = (secrets.token_urlsafe(24),)
         generated = True
 
+    provider = _env_str("MASTER_OCR_PROVIDER", "openai").strip().lower()
+    if provider not in PROVIDERS:
+        logger.warning(
+            "MASTER_OCR_PROVIDER=%r is not one of %s; falling back to 'openai'",
+            provider, ", ".join(PROVIDERS),
+        )
+        provider = "openai"
+    if provider == "openai":
+        model_id = _env_str("MASTER_OCR_MODEL", DEFAULT_OPENAI_MODEL)
+    else:
+        # BEDROCK_MODEL_ID is the older name, still honoured for the bedrock provider.
+        model_id = _env_str("MASTER_OCR_MODEL", _env_str("BEDROCK_MODEL_ID", DEFAULT_BEDROCK_MODEL))
+
     return Settings(
         api_keys=keys,
         api_key_generated=generated,
@@ -195,7 +228,10 @@ def load_settings() -> Settings:
         model_timeout_seconds=_env_float("MASTER_OCR_MODEL_TIMEOUT", 120.0),
         model_connect_timeout_seconds=_env_float("MASTER_OCR_MODEL_CONNECT_TIMEOUT", 10.0),
         fetch_timeout_seconds=_env_float("MASTER_OCR_FETCH_TIMEOUT", 30.0),
-        bedrock_model_id=_env_str("BEDROCK_MODEL_ID", "qwen.qwen3-vl-235b-a22b"),
+        provider=provider,
+        model_id=model_id,
+        allowed_models=tuple(_env_list("MASTER_OCR_ALLOWED_MODELS", [])),
+        openai_base_url=_env_str("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
         aws_region=_env_str("AWS_REGION", "ap-south-1"),
     )
 
