@@ -16,16 +16,17 @@ it works out the structure itself.
 
 | | Link |
 |---|---|
-| **Live demo**: upload a document or pick a sample, no signup | **http://13.126.151.248/demo** |
-| Example gallery: invoice, PAN, Aadhaar, passport, licence, résumé | http://13.126.151.248/examples |
-| Interactive API docs (Swagger) | http://13.126.151.248/docs |
+| **Website**: for CA firms | **https://accountimate.duckdns.org** |
+| **Live demo**: upload a bill or pick a real one, no signup | **https://accountimate.duckdns.org/demo** |
+| Real bills gallery: handwritten, GST, thermal, regional | https://accountimate.duckdns.org/bills |
+| Developer examples: invoice, PAN, Aadhaar, passport, licence, résumé | https://accountimate.duckdns.org/examples |
+| Interactive API docs (Swagger) | https://accountimate.duckdns.org/docs |
 
 - **Auto mode by default.** Drop in any document and the model identifies it
   (`document_type`) and returns every field it can read, as JSON it structures
   itself. Pick a sample, or write a schema, to get exactly the keys you want.
 - **Demo limits:** 5 MB and 5 PDF pages per file, 5 requests per 5 minutes per visitor.
-- **Use sample or dummy documents.** The demo runs over plain HTTP for now, so
-  don't upload real personal documents (Aadhaar, PAN, bank statements) yet.
+- **HTTPS only.** Plain HTTP links, including the old IP address, redirect to the domain.
 - **API access** (`POST /extract`) needs an API key. Ask the maintainer for one.
 
 ## Why this exists

@@ -1,0 +1,19 @@
+# HTTPS for the deployed server. Not used locally.
+#
+# Enable it in the server's .env (Compose reads COMPOSE_FILE from there, so
+# `docker compose up -d --build` keeps working unchanged):
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml
+#   SITE_DOMAIN=your.domain.example
+# Get the certificate first: deploy/DEPLOY.md step 6.
+services:
+  nginx:
+    ports:
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    volumes:
+      # Same target as the base file, so this replaces the HTTP-only config.
+      - ./deploy/nginx-tls.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/site-domain.conf.template:/etc/nginx/templates/site-domain.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro

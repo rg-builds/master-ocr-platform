@@ -1,0 +1,2 @@
+# Rendered by the nginx image at container start (envsubst), from SITE_DOMAIN.
+set $site_domain ${SITE_DOMAIN};
