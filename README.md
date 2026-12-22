@@ -16,9 +16,9 @@ it works out the structure itself.
 
 | | Link |
 |---|---|
-| **Live demo**: upload a document or pick a sample, no signup | **http://13.233.32.101/demo** |
-| Example gallery: invoice, PAN, Aadhaar, passport, licence, résumé | http://13.233.32.101/examples |
-| Interactive API docs (Swagger) | http://13.233.32.101/docs |
+| **Live demo**: upload a document or pick a sample, no signup | **http://13.126.151.248/demo** |
+| Example gallery: invoice, PAN, Aadhaar, passport, licence, résumé | http://13.126.151.248/examples |
+| Interactive API docs (Swagger) | http://13.126.151.248/docs |
 
 - **Auto mode by default.** Drop in any document and the model identifies it
   (`document_type`) and returns every field it can read, as JSON it structures
