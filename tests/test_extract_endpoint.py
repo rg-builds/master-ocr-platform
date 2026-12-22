@@ -222,3 +222,17 @@ class TestPageLimitsPerSurface:
     def test_api_requests_carry_the_higher_page_cap(self, client, stub_engine):
         post_extract(client, files={"file": ("a.pdf", MINIMAL_PDF, "application/pdf")})
         assert stub_engine.last_call["max_pages"] == 10
+
+
+class TestNotices:
+    def test_notices_reach_the_response(self, client, stub_engine):
+        stub_engine.result = {"invoice_number": None}
+        stub_engine.notices = [{"code": "hard_to_read", "message": "Too blurry."}]
+        resp = post_extract(client, path="/demo/extract", headers={},
+                            files={"file": ("a.pdf", MINIMAL_PDF, "application/pdf")})
+        assert resp.status_code == 200
+        assert resp.json()["notices"] == [{"code": "hard_to_read", "message": "Too blurry."}]
+
+    def test_no_notices_is_an_empty_list(self, client, stub_engine):
+        resp = post_extract(client, files={"file": ("a.pdf", MINIMAL_PDF, "application/pdf")})
+        assert resp.json()["notices"] == []

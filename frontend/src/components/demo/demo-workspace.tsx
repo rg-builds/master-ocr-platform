@@ -526,6 +526,15 @@ function Working() {
 function ResultMeta({ result }: { result: ExtractionResult }) {
   return (
     <div className="shrink-0 border-t border-border">
+      {result.notices?.length ? (
+        <ul role="alert" className="space-y-1 border-b border-border bg-warn-soft px-4 py-2.5">
+          {result.notices.map((notice) => (
+            <li key={notice.code} className="text-xs text-warn">
+              <code className="font-semibold">{notice.code}</code>: {notice.message}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {result.warnings.length > 0 ? (
         <details className="border-b border-border px-4 py-2.5">
           <summary className="cursor-pointer text-xs text-warn">

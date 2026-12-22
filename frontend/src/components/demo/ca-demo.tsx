@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BillCredit } from "@/components/bills/bill-gallery";
 import { BillResult } from "@/components/bills/bill-result";
 import { Button, cx } from "@/components/ui";
-import { ApiError, extractDemo, formatBytes } from "@/lib/api";
+import { ApiError, extractDemo, formatBytes, type Notice } from "@/lib/api";
 import { BILL_SCHEMA, type BillData } from "@/lib/bill";
 import { BILLS, type GalleryBill, getBill } from "@/lib/bills";
 
@@ -19,7 +19,7 @@ type Source =
   | { kind: "bill"; bill: GalleryBill }
   | { kind: "upload"; file: File; previewUrl: string | null };
 
-type Result = { data: BillData; processingTime: number; saved: boolean };
+type Result = { data: BillData; processingTime: number; saved: boolean; notices: Notice[] };
 
 export default function CaDemo({ initialBillId }: { initialBillId?: string }) {
   const initialBill = getBill(initialBillId) ?? null;
@@ -28,7 +28,7 @@ export default function CaDemo({ initialBillId }: { initialBillId?: string }) {
   );
   const [result, setResult] = useState<Result | null>(
     initialBill
-      ? { data: initialBill.result.data, processingTime: initialBill.result.processingTime, saved: true }
+      ? { data: initialBill.result.data, processingTime: initialBill.result.processingTime, saved: true, notices: [] }
       : null,
   );
   const [running, setRunning] = useState(false);
@@ -60,7 +60,12 @@ export default function CaDemo({ initialBillId }: { initialBillId?: string }) {
     setResult(null);
     try {
       const response = await extractDemo({ file, schema: BILL_SCHEMA, signal: controller.signal });
-      setResult({ data: response.data as BillData, processingTime: response.processing_time, saved: false });
+      setResult({
+        data: response.data as BillData,
+        processingTime: response.processing_time,
+        saved: false,
+        notices: response.notices ?? [],
+      });
     } catch (caught) {
       if (controller.signal.aborted) return;
       setError(describe(caught));
@@ -74,7 +79,7 @@ export default function CaDemo({ initialBillId }: { initialBillId?: string }) {
     setRunning(false);
     setError(null);
     setSource({ kind: "bill", bill });
-    setResult({ data: bill.result.data, processingTime: bill.result.processingTime, saved: true });
+    setResult({ data: bill.result.data, processingTime: bill.result.processingTime, saved: true, notices: [] });
     scrollToResult();
   }, []);
 
@@ -244,6 +249,7 @@ export default function CaDemo({ initialBillId }: { initialBillId?: string }) {
               ) : null}
               <BillResult
                 data={result.data}
+                notices={result.notices}
                 review={result.saved && source.kind === "bill" ? source.bill.review : undefined}
                 fileStem={source.kind === "bill" ? source.bill.id : "bill"}
                 meta={{

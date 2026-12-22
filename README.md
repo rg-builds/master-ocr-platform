@@ -52,6 +52,7 @@ workflow decisions belong in downstream services.
 - **Auto mode**: send an empty schema and the model designs the structure, starting with `document_type`
 - **PDF and image input**: multi-page PDFs render per page and merge into one result
 - **Output validation**: values are checked against declared types and mismatches come back as `warnings`
+- **Reading notices**: a photo under 1000 px on its long side, or one the model reports it couldn't read confidently, comes back with `notices` (`low_resolution`, `hard_to_read`). Treat the values as unverified when present.
 - **Token accounting**: every response reports input/output token usage for cost tracking
 - **API keys and rate limits**: per-key limits on the API, per-visitor limits on the public demo
 - **Model allowlist**: callers cannot switch a request to a model you didn't approve
@@ -180,6 +181,7 @@ curl -X POST "http://127.0.0.1:8000/extract" \
     "total_amount": 126000
   },
   "warnings": [],
+  "notices": [],
   "usage": { "input_tokens": 1758, "output_tokens": 352, "total_tokens": 2110 },
   "processing_time": 3.08
 }
