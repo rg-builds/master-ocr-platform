@@ -141,6 +141,11 @@ class TestPromptBuilding:
         assert "YOU decide the structure" in prompt
         assert "snake_case" in prompt
 
+    def test_auto_prompt_always_asks_for_document_type(self, engine):
+        prompt = engine._build_prompt([], {})
+        assert '"document_type"' in prompt
+        assert '"text_found": false' in prompt
+
     def test_field_descriptions_and_types_appear(self, engine):
         schema = {"invoice_number": {"description": "Unique bill number", "type": "string"}}
         prompt = engine._build_prompt(["invoice_number"], schema)

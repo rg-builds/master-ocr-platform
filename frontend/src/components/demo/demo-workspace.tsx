@@ -30,12 +30,14 @@ const SchemaEditor = dynamic(() => import("@/components/demo/schema-editor"), {
 /** Sample ids the demo offers, in the order the PRD lists them. */
 const SAMPLE_ORDER = ["invoice", "resume", "pan", "aadhaar", "passport", "driver_license"];
 
-const FALLBACK_SCHEMA = {
-  invoice_number: "",
-  vendor: "",
-  amount: "",
-  date: "",
-};
+/** An empty schema means auto mode: the model chooses the fields itself. */
+const AUTO_SCHEMA_TEXT = "{}";
+
+/**
+ * Where the schema in the editor came from. An upload switches to auto mode
+ * unless the visitor typed their own schema, which is never overwritten.
+ */
+type SchemaSource = "auto" | "sample" | "custom";
 
 type Selection =
   | { kind: "none" }
@@ -48,7 +50,8 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
   const [metaError, setMetaError] = useState<string | null>(null);
 
   const [selection, setSelection] = useState<Selection>({ kind: "none" });
-  const [schemaText, setSchemaText] = useState(JSON.stringify(FALLBACK_SCHEMA, null, 2));
+  const [schemaText, setSchemaText] = useState(AUTO_SCHEMA_TEXT);
+  const [schemaSource, setSchemaSource] = useState<SchemaSource>("auto");
 
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<ExtractionResult | null>(null);
@@ -79,9 +82,9 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
             title: preselected.title,
           });
           setSchemaText(JSON.stringify(preselected.schema, null, 2));
-        } else {
-          setSchemaText(JSON.stringify(info.default_schema, null, 2));
+          setSchemaSource("sample");
         }
+        // Otherwise stay in auto mode, so any document can be dropped straight in.
       } catch (error) {
         if (!active) return;
         setMetaError(
@@ -107,6 +110,17 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
   }, [samples]);
 
   const schemaState = useParsedSchema(schemaText);
+  const isAuto = schemaState.valid && Object.keys(schemaState.value).length === 0;
+
+  const switchToAuto = useCallback(() => {
+    setSchemaText(AUTO_SCHEMA_TEXT);
+    setSchemaSource("auto");
+  }, []);
+
+  const editSchema = useCallback((text: string) => {
+    setSchemaText(text);
+    setSchemaSource("custom");
+  }, []);
   const maxBytes = demoInfo?.limits.max_upload_bytes ?? 5 * 1024 * 1024;
 
   const canRun =
@@ -124,8 +138,11 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
       }
       setRunError(null);
       setSelection({ kind: "upload", file });
+      // A visitor's own document is unknown, so a sample's schema would not fit
+      // it: extract in auto mode. A schema the visitor typed is kept.
+      if (schemaSource !== "custom") switchToAuto();
     },
-    [maxBytes],
+    [maxBytes, schemaSource, switchToAuto],
   );
 
   const handleSample = useCallback((example: GalleryExample) => {
@@ -134,6 +151,7 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
     setSelection({ kind: "sample", id: example.id, title: example.title });
     // Requirement 5.5: picking a sample loads the schema that matches it.
     setSchemaText(JSON.stringify(example.schema, null, 2));
+    setSchemaSource("sample");
   }, []);
 
   const run = useCallback(async () => {
@@ -198,22 +216,41 @@ export default function DemoWorkspace({ initialSampleId }: { initialSampleId?: s
           step="02"
           title="Schema"
           actions={
-            <span
-              className={cx(
-                "font-mono text-[11px]",
-                schemaState.valid ? "text-ink-faint" : "text-bad",
-              )}
-            >
-              {schemaState.valid ? "valid JSON" : "invalid JSON"}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={cx(
+                  "font-mono text-[11px]",
+                  !schemaState.valid ? "text-bad" : isAuto ? "text-accent" : "text-ink-faint",
+                )}
+              >
+                {!schemaState.valid ? "invalid JSON" : isAuto ? "auto mode" : "valid JSON"}
+              </span>
+              {!isAuto ? (
+                <button
+                  type="button"
+                  onClick={switchToAuto}
+                  disabled={running}
+                  title="Clear the schema and let the model choose the fields"
+                  className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-ink-muted hover:text-ink disabled:opacity-50"
+                >
+                  Auto
+                </button>
+              ) : null}
+            </div>
           }
         >
           <div className="min-h-[240px] flex-1 overflow-hidden">
-            <SchemaEditor value={schemaText} onChange={setSchemaText} disabled={running} />
+            <SchemaEditor value={schemaText} onChange={editSchema} disabled={running} />
           </div>
-          {schemaState.valid ? (
+          {isAuto ? (
             <PanelMessage>
-              Field names become the keys in your response. Send <code>{"{}"}</code> to let the
+              Auto mode: the model reads the document, works out what it is, and returns every field
+              it can find as JSON it structures itself. Add fields here to get exactly the keys you
+              want.
+            </PanelMessage>
+          ) : schemaState.valid ? (
+            <PanelMessage>
+              Field names become the keys in your response. Press <strong>Auto</strong> to let the
               model choose the structure.
             </PanelMessage>
           ) : (
