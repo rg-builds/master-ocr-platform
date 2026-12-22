@@ -17,3 +17,5 @@ README.md
 CONTRIBUTING.md
 *.md
 .DS_Store
+
+data/

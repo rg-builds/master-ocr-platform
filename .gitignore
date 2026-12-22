@@ -39,3 +39,6 @@ htmlcov/
 output/
 results/
 *.log
+
+# Pilot applications and other runtime data
+/data/

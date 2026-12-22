@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { POSITIONING } from "@/lib/content";
+import { SiteFooter, SiteHeader, WhatsAppButton } from "@/components/site-chrome";
+import { SITE_DESCRIPTION } from "@/lib/site";
 
 import "./globals.css";
 
@@ -17,11 +17,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://13.126.151.248"),
   title: {
-    default: "MasterOCR — Turn any document into structured JSON",
-    template: "%s — MasterOCR",
+    default: "MasterOCR: client bills to clean entries, for CA firms",
+    template: "%s · MasterOCR",
   },
-  description: POSITIONING,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: "Every bill your clients send, entered in seconds",
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/bills/thumbs/restaurant-gst-invoice-navi-mumbai.jpg" }],
+    locale: "en_IN",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-canvas"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-white"
         >
           Skip to content
         </a>
@@ -42,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <WhatsAppButton />
       </body>
     </html>
   );

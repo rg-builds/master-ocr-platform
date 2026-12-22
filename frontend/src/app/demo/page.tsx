@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 
-import DemoWorkspace from "@/components/demo/demo-workspace";
+import CaDemo from "@/components/demo/ca-demo";
 
 export const metadata: Metadata = {
-  title: "Live demo",
+  title: "Try a bill",
   description:
-    "Upload a PDF or image, define the JSON schema you want, and get structured data back. No signup required.",
+    "Upload a photo or PDF of any bill, handwritten or printed, and see it as clean data with GST checks, ready for Excel. No signup.",
 };
 
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
-  // The gallery links here with ?sample=<id> to preload a document and schema.
   const params = await searchParams;
-  const raw = params?.sample;
-  const sample = typeof raw === "string" ? raw : undefined;
-
-  return <DemoWorkspace initialSampleId={sample} />;
+  const raw = params?.bill;
+  return <CaDemo initialBillId={typeof raw === "string" ? raw : undefined} />;
 }

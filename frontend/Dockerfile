@@ -9,6 +9,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # API base is left empty so client requests are same-origin; nginx proxies them.
 ENV NEXT_PUBLIC_API_BASE_URL=""
+# Public site settings, baked in at build time. An empty WhatsApp number hides the button.
+ARG NEXT_PUBLIC_WHATSAPP_NUMBER=""
+ARG NEXT_PUBLIC_SITE_URL=""
+ENV NEXT_PUBLIC_WHATSAPP_NUMBER=$NEXT_PUBLIC_WHATSAPP_NUMBER \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 RUN npm run build
 
 FROM node:20-alpine AS runner

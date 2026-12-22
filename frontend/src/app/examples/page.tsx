@@ -71,7 +71,7 @@ function ExampleBlock({ example, index }: { example: GalleryExample; index: numb
             View document
           </a>
           {/* Requirement 6.3: one action to carry this example into the demo. */}
-          <ButtonLink href={`/demo?sample=${example.id}`} className="text-sm">
+          <ButtonLink href={`/demo/developer?sample=${example.id}`} className="text-sm">
             Open in demo
           </ButtonLink>
         </div>
