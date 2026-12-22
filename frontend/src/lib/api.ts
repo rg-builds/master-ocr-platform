@@ -34,6 +34,12 @@ export type ValidationWarning = {
   message: string;
 };
 
+/** The document was too small or unclear to read reliably: values may be wrong. */
+export type Notice = {
+  code: "low_resolution" | "hard_to_read";
+  message: string;
+};
+
 export type TokenUsage = {
   input_tokens: number;
   output_tokens: number;
@@ -45,6 +51,8 @@ export type ExtractionResult = {
   source_type: string;
   data: Record<string, unknown>;
   warnings: ValidationWarning[];
+  /** Missing from responses of older servers, so treat as optional. */
+  notices?: Notice[];
   usage: TokenUsage;
   processing_time: number;
 };

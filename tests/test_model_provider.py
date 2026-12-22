@@ -191,3 +191,51 @@ class TestModelAllowlist:
         )
         assert resp.status_code == 502
         assert "insufficient_quota" in resp.text
+
+
+def sized_png(width: int, height: int) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+class TestReadingNotices:
+    """Small images and the model's own hard-to-read flag become notices."""
+
+    def run(self, openai_engine, content: str, image: bytes):
+        engine = openai_engine(lambda _request: httpx.Response(200, json=openai_body(content)))
+        notices: list[dict] = []
+        data = engine.process(
+            source=image, fields=["a"], source_type="bytes",
+            schema={"a": {"type": "string"}}, notices=notices,
+        )
+        return data, notices
+
+    def test_clear_large_image_has_no_notices(self, openai_engine):
+        data, notices = self.run(openai_engine, '{"a": "x", "_hard_to_read": false}', sized_png(1200, 1600))
+        assert data == {"a": "x"}
+        assert notices == []
+
+    def test_small_image_is_flagged(self, openai_engine):
+        _data, notices = self.run(openai_engine, '{"a": "x", "_hard_to_read": false}', sized_png(422, 560))
+        assert [n["code"] for n in notices] == ["low_resolution"]
+        assert "422\u00d7560" in notices[0]["message"]
+
+    def test_model_flag_becomes_notice_and_leaves_the_data(self, openai_engine):
+        data, notices = self.run(openai_engine, '{"a": null, "_hard_to_read": true}', sized_png(1200, 1600))
+        assert data == {"a": None}
+        assert [n["code"] for n in notices] == ["hard_to_read"]
+
+    def test_flag_given_as_string_still_counts(self, openai_engine):
+        _data, notices = self.run(openai_engine, '{"a": "x", "_hard_to_read": "true"}', sized_png(1200, 1600))
+        assert [n["code"] for n in notices] == ["hard_to_read"]
+
+    def test_flag_is_removed_even_without_a_notices_list(self, openai_engine):
+        engine = openai_engine(lambda _r: httpx.Response(200, json=openai_body('{"_hard_to_read": true}')))
+        assert engine.process(source=sized_png(422, 560), fields=[], source_type="bytes") == {}
+
+    def test_both_prompts_ask_for_the_flag(self, openai_engine):
+        engine = openai_engine(lambda _r: httpx.Response(200, json=openai_body("{}")))
+        for prompt in (engine._build_prompt(["a"], {"a": {"type": "string"}}), engine._build_auto_prompt()):
+            assert '"_hard_to_read"' in prompt
+            assert "rather than a best guess" in prompt

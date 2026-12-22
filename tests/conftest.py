@@ -43,8 +43,9 @@ MINIMAL_PDF = b"%PDF-1.4\n%%EOF\n"
 class StubEngine:
     """Stands in for MasterOCR. Records calls, returns canned output."""
 
-    def __init__(self, result=None, usage=None, error: Exception | None = None):
+    def __init__(self, result=None, usage=None, error: Exception | None = None, notices=None):
         self.result = result if result is not None else {}
+        self.notices = notices or []
         self.usage = usage or {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}
         self.error = error
         self.calls: list[dict] = []
@@ -53,6 +54,8 @@ class StubEngine:
         self.calls.append(kwargs)
         if self.error is not None:
             raise self.error
+        if kwargs.get("notices") is not None:
+            kwargs["notices"].extend(self.notices)
         if kwargs.get("return_usage"):
             return self.result, self.usage
         return self.result

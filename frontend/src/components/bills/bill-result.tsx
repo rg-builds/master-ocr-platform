@@ -3,6 +3,7 @@
 import { type ReactNode, useMemo, useState } from "react";
 
 import { JsonBlock, cx } from "@/components/ui";
+import type { Notice } from "@/lib/api";
 import type { BillReview } from "@/lib/bills";
 import {
   type BillCheck,
@@ -99,12 +100,15 @@ export function BillResult({
   fileStem = "bill",
   meta,
   review,
+  notices = [],
   compact = false,
 }: {
   data: BillData;
   fileStem?: string;
   meta?: { processingTime?: number; totalTokens?: number; note?: string };
   review?: BillReview;
+  /** From a live read: the bill was too small or unclear to read reliably. */
+  notices?: Notice[];
   compact?: boolean;
 }) {
   const [showJson, setShowJson] = useState(false);
@@ -113,6 +117,7 @@ export function BillResult({
   const currency = data.currency ?? "INR";
   const items = data.line_items ?? [];
   const warnCount = checks.filter((c) => c.status === "warn").length;
+  const unclear = notices.some((notice) => notice.code === "hard_to_read");
 
   const totals: [string, number | null | undefined][] = [
     ["Taxable value", data.taxable_value],
@@ -140,7 +145,9 @@ export function BillResult({
         </Badge>
         {data.handwritten ? <Badge>Handwritten</Badge> : null}
         {data.language ? <Badge>{data.language}</Badge> : null}
-        {review ? (
+        {notices.length ? (
+          <Badge tone="warn">{unclear ? "Too unclear to trust" : "Small photo"}</Badge>
+        ) : review ? (
           <Badge tone="warn">
             {review.corrections.length} correction{review.corrections.length === 1 ? "" : "s"} in review
           </Badge>
@@ -150,6 +157,21 @@ export function BillResult({
           </Badge>
         )}
       </div>
+
+      {notices.length ? (
+        <div role="alert" className="rounded-lg border-2 border-warn bg-warn-soft p-4 text-sm">
+          <p className="font-semibold text-ink">
+            {unclear
+              ? "Don't post these values: the bill was too unclear to read reliably"
+              : "Small photo: check every value against the bill"}
+          </p>
+          <ul className="mt-2 space-y-1 leading-relaxed text-ink-muted">
+            {notices.map((notice) => (
+              <li key={notice.code}>{notice.message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {review ? (
         <div className="rounded-lg border border-warn/30 bg-warn-soft p-4 text-sm">

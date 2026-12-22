@@ -23,6 +23,7 @@ from routes.schemas import (
     ExtractionResult,
     ExtractOptions,
     FieldSpec,
+    Notice,
     TokenUsage,
 )
 from utils.engine import get_engine
@@ -188,6 +189,7 @@ async def _run_extraction(
         mime_hint = None
 
     engine = get_engine()
+    notices: list[dict] = []
     try:
         raw_data, usage = engine.process(
             source=source,
@@ -199,6 +201,7 @@ async def _run_extraction(
             model=opts.model,
             return_usage=True,
             max_pages=limits.max_pdf_pages,
+            notices=notices,
         )
     except (PageLimitExceeded, ModelNotAllowed) as e:
         raise HTTPException(
@@ -227,6 +230,7 @@ async def _run_extraction(
         source_type=reported_type,
         data=data,
         warnings=warnings,
+        notices=[Notice(**notice) for notice in notices],
         usage=TokenUsage(**usage),
         processing_time=round(time.time() - started, 2),
     )
@@ -249,7 +253,8 @@ async def _run_extraction(
         "you want back. Requires an API key.\n\n"
         "The response contains exactly the keys you declared, with `null` for anything "
         "not found on the document, plus a `warnings` list for values that did not match "
-        "their declared type."
+        "their declared type, and a `notices` list when the document was too small or "
+        "unclear to read reliably."
     ),
 )
 async def extract(

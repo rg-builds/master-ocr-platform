@@ -28,6 +28,12 @@ OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
 
 MAX_IMAGE_DIM = 1024          # longest side, keeps payload under Bedrock body limit
 JPEG_QUALITY = 85
+# Photos smaller than this on their long side are flagged: small print turns to
+# mush and the model starts guessing. (A WhatsApp photo is ~1600px.)
+LOW_RES_LONG_SIDE = 1000
+# Reserved key the model fills in alongside the requested fields; process()
+# removes it from the data and turns it into a "hard_to_read" notice.
+HARD_TO_READ_KEY = "_hard_to_read"
 PDF_RENDER_DPI = 100
 MAX_OUTPUT_TOKENS = 8192
 
@@ -135,6 +141,20 @@ class MasterOCR:
     # =========================
     # PROMPT
     # =========================
+    # Appended to both prompts. The model is most tempted to guess on blurry or
+    # tiny text, and a confident wrong value is worse than an empty one.
+    _READING_RULES = f"""- Read only what is printed or written on the document, in whatever language or
+  script it uses. Never fill in a value from general knowledge, or guess one
+  from a logo, layout or language (for example, do not name a company you
+  cannot actually read on the page).
+- If a particular value is too small, blurry, faded or cut off to read with
+  confidence, use null for it rather than a best guess.
+- Also include the key "{HARD_TO_READ_KEY}": true only if you could not confidently read
+  most of the document's key details (who issued it, its number, date and
+  amounts), otherwise false. Dense or small print that you can still read is
+  not hard to read.
+"""
+
     def _build_prompt(self, fields: list[str], schema: dict) -> str:
         # Auto / open-ended mode: no schema provided -> let the model decide
         # the structure and extract everything meaningful it can find.
@@ -160,7 +180,7 @@ Rules:
 - Use null for any field you cannot find. Do not invent or guess values.
 - For array fields, return every matching entry you find as list items.
 - For enum fields, return one of the allowed values verbatim, else null.
-"""
+{self._READING_RULES}"""
 
     def _build_auto_prompt(self) -> str:
         """Prompt used when the caller supplies no schema."""
@@ -182,7 +202,7 @@ Rules:
 - Use null for anything present as a label but with no readable value.
 - If the image is not a document or has no readable text, return only
   {"document_type": "<what the image shows>", "text_found": false}.
-"""
+""" + self._READING_RULES
 
     # ---- recursive field instructions ----
     def _render_fields(self, schema: dict, indent: int) -> str:
@@ -391,6 +411,24 @@ Rules:
         img.save(buffer, format="JPEG", quality=JPEG_QUALITY)
         return base64.standard_b64encode(buffer.getvalue()).decode("utf-8")
 
+    @staticmethod
+    def _low_resolution_notice(raw: bytes) -> dict | None:
+        """A notice if the image is too small to read small print reliably."""
+        try:
+            w, h = Image.open(io.BytesIO(raw)).size
+        except Exception:  # unreadable images fail later, with a clearer error
+            return None
+        if max(w, h) >= LOW_RES_LONG_SIDE:
+            return None
+        return {
+            "code": "low_resolution",
+            "message": (
+                f"This image is only {w}\u00d7{h} pixels, so small print may be misread. "
+                f"Upload the original photo or scan ({LOW_RES_LONG_SIDE} pixels or more "
+                f"on the long side)."
+            ),
+        }
+
     def _parse_pages(self, pages: str, total: int) -> list[int]:
         """Convert a 1-indexed page spec ('all' / '2' / '1-3') into 0-indexed page numbers."""
         if not pages or pages == "all":
@@ -441,12 +479,18 @@ Rules:
         model: str | None = None,
         return_usage: bool = False,
         max_pages: int | None = None,
+        notices: list[dict] | None = None,
     ) -> dict | tuple[dict, dict]:
         """Extract fields from a document.
 
         Returns the merged data dict. If ``return_usage`` is True, returns a
         ``(data, usage)`` tuple where usage aggregates token counts across all
         processed pages: ``{"input_tokens", "output_tokens", "total_tokens"}``.
+
+        If ``notices`` is a list, reading-quality notices are appended to it as
+        ``{"code", "message"}`` dicts: ``low_resolution`` for a small image, and
+        ``hard_to_read`` when the model reports that much of the text is
+        illegible. Either means the values need checking against the document.
         """
         schema = schema or {}
         prompt_text = self._build_prompt(fields, schema)
@@ -459,20 +503,38 @@ Rules:
             image_b64_list = self._pdf_to_images(raw, pages, max_pages=max_pages)
         else:
             image_b64_list = [self._compress_image(raw)]
+            if notices is not None:
+                low_res = self._low_resolution_notice(raw)
+                if low_res:
+                    notices.append(low_res)
 
         # Extract per image, merge (first non-null value across pages wins)
         merged: dict = {}
         usage = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+        hard_to_read = False
         for b64 in image_b64_list:
             page_result, page_usage = self._invoke(b64, "image/jpeg", prompt_text, model_id)
             for k in usage:
                 usage[k] += page_usage.get(k, 0)
+            if isinstance(page_result, dict):
+                flag = page_result.pop(HARD_TO_READ_KEY, False)
+                hard_to_read = hard_to_read or flag is True or str(flag).lower() == "true"
             for k, v in page_result.items():
                 if merged.get(k) is None and v is not None:
                     merged[k] = v
 
         for field in fields:
             merged.setdefault(field, None)
+
+        if hard_to_read and notices is not None:
+            notices.append({
+                "code": "hard_to_read",
+                "message": (
+                    "Much of this document is too small, blurry or faded to read with "
+                    "confidence. Check every value against the document, or upload a "
+                    "clearer copy."
+                ),
+            })
 
         if return_usage:
             return merged, usage

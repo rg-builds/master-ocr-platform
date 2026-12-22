@@ -75,6 +75,20 @@ class ErrorResponse(BaseModel):
     message: str = Field(..., description="Human-readable error message")
 
 
+class Notice(BaseModel):
+    """A reading-quality notice: the values need checking against the document."""
+
+    code: Literal["low_resolution", "hard_to_read"] = Field(
+        ...,
+        description=(
+            "'low_resolution': the image is too small for small print to be read "
+            "reliably. 'hard_to_read': the model reported that it could not "
+            "confidently read most of the key details."
+        ),
+    )
+    message: str = Field(..., description="Plain-language explanation for the user")
+
+
 class ExtractionResult(BaseModel):
     """Response for the v1 extraction endpoints."""
 
@@ -88,6 +102,13 @@ class ExtractionResult(BaseModel):
     warnings: list[ValidationWarning] = Field(
         default_factory=list,
         description="Fields whose value did not match the declared type",
+    )
+    notices: list[Notice] = Field(
+        default_factory=list,
+        description=(
+            "Reading-quality notices. When present, values may be wrong: check them "
+            "against the document or send a clearer copy."
+        ),
     )
     usage: TokenUsage = Field(..., description="Vision-model token usage")
     processing_time: float = Field(..., description="Server processing time in seconds")
