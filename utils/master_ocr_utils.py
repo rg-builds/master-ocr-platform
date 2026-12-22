@@ -172,12 +172,16 @@ single well-structured JSON object.
 
 Rules:
 - Return ONLY raw JSON. No markdown, no code fences, no explanation.
+- The first key is always "document_type": a short label for what this is
+  (e.g. "invoice", "passport", "bank_statement", "receipt", "letter").
 - Choose clear, descriptive snake_case keys based on the document's content.
 - Use nested objects to group related fields (e.g. a "vendor" or "buyer" block).
 - Use arrays of objects for repeating rows (e.g. line items / tables).
 - Capture every field, label, identifier, date and amount you can read.
 - Keep values as they appear on the document; do not invent or guess.
 - Use null for anything present as a label but with no readable value.
+- If the image is not a document or has no readable text, return only
+  {"document_type": "<what the image shows>", "text_found": false}.
 """
 
     # ---- recursive field instructions ----
