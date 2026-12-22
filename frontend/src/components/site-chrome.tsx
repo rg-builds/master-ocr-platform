@@ -16,9 +16,9 @@ export function Logo() {
         aria-hidden="true"
         className="grid h-7 w-7 place-items-center rounded-md bg-accent font-mono text-[13px] font-bold text-white"
       >
-        M
+        A
       </span>
-      MasterOCR
+      Accountimate
     </Link>
   );
 }
@@ -107,7 +107,7 @@ export function SiteFooter() {
           Each one is credited on its page.
         </p>
         <p>
-          TallyPrime is a trademark of its owner. MasterOCR is an independent product and is not
+          TallyPrime is a trademark of its owner. Accountimate is an independent product and is not
           affiliated with Tally Solutions.
         </p>
       </div>

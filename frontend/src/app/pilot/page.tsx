@@ -26,7 +26,7 @@ export default async function PilotPage({ searchParams }: PageProps<"/pilot">) {
           Let us take one month-end off your team&apos;s hands
         </h1>
         <p className="mt-4 leading-relaxed text-ink-muted">
-          We&apos;re working closely with a small group of CA firms to shape MasterOCR around real
+          We&apos;re working closely with a small group of CA firms to shape Accountimate around real
           workflows. The pilot is free.
         </p>
         <ol className="mt-8 space-y-5">

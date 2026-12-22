@@ -47,7 +47,7 @@ function Hero() {
           Turn any document into structured JSON
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">
-          Define the schema you want. MasterOCR reads your PDFs and images and returns
+          Define the schema you want. Accountimate reads your PDFs and images and returns
           production-ready structured data, validated against that schema.
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -110,7 +110,7 @@ function HowItWorks() {
 
 function WhyMasterOcr() {
   return (
-    <Section eyebrow="Why MasterOCR" title="Built to be integrated, not demoed once">
+    <Section eyebrow="Why Accountimate" title="Built to be integrated, not demoed once">
       <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {DIFFERENTIATORS.map((item) => (
           <li key={item.title}>

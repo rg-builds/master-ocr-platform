@@ -7,7 +7,7 @@ import { BILLS } from "@/lib/bills";
 export const metadata: Metadata = {
   title: "Real bill gallery",
   description:
-    "Real handwritten bills, GST invoices, thermal receipts and regional-language bills, each shown with exactly what MasterOCR read from it.",
+    "Real handwritten bills, GST invoices, thermal receipts and regional-language bills, each shown with exactly what Accountimate read from it.",
 };
 
 export default function BillsPage() {

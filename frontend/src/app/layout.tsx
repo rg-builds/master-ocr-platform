@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://accountimate.duckdns.org"),
   title: {
-    default: "MasterOCR: client bills to clean entries, for CA firms",
-    template: "%s · MasterOCR",
+    default: "Accountimate: client bills to clean entries, for CA firms",
+    template: "%s · Accountimate",
   },
   description: SITE_DESCRIPTION,
   openGraph: {

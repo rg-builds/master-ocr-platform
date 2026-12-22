@@ -1,4 +1,4 @@
-"""Master OCR Platform - FastAPI application entrypoint.
+"""Accountimate (Master OCR Platform) - FastAPI application entrypoint.
 
 Run locally:
     uvicorn app:app --reload --port 8000
@@ -51,7 +51,7 @@ Authenticate by sending your key in the `X-API-Key` header.
 """
 
 app = FastAPI(
-    title="MasterOCR",
+    title="Accountimate API",
     description=DESCRIPTION,
     version="1.0.0",
 )

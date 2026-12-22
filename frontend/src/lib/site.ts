@@ -30,22 +30,22 @@ export const FOUNDER = {
   credentials: "IIT Delhi graduate · AI engineer",
   bio: [
     "I build AI systems that read documents in production, from KYC papers and ID cards to invoices. " +
-      "MasterOCR brings that to CA firms, so your team checks entries instead of typing them.",
+      "Accountimate brings that to CA firms, so your team checks entries instead of typing them.",
     "During the pilot you deal with me directly. Send your hardest bills, tell me what's wrong, and I'll fix it.",
   ],
 } as const;
 
 export const WHATSAPP_HELLO =
-  "Hi, I'm a CA and I saw MasterOCR. I'd like to try it on my clients' bills.";
+  "Hi, I'm a CA and I saw Accountimate. I'd like to try it on my clients' bills.";
 
 export const HEADLINE = "Every bill your clients send, entered in seconds.";
 
 export const SUBHEAD =
   "Handwritten bills, printed GST invoices, faded receipts, regional-language bills and WhatsApp photos. " +
-  "MasterOCR reads them, checks the GST maths, and gives your team a clean sheet to review and import.";
+  "Accountimate reads them, checks the GST maths, and gives your team a clean sheet to review and import.";
 
 export const SITE_DESCRIPTION =
-  "MasterOCR helps CA firms turn any client bill, handwritten or printed, into a clean, checked entry " +
+  "Accountimate helps CA firms turn any client bill, handwritten or printed, into a clean, checked entry " +
   "ready for TallyPrime or Excel. Free pilot for CA firms.";
 
 export const BILL_TYPES = [
