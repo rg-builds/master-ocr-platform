@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Security & privacy",
   description:
-    "What happens to a bill you upload to MasterOCR: where it goes, who sees it, and what is kept. Written for CA firms.",
+    "What happens to a bill you upload to Accountimate: where it goes, who sees it, and what is kept. Written for CA firms.",
 };
 
 const SECTIONS = [
@@ -19,7 +19,7 @@ const SECTIONS = [
     q: "Who reads the bill?",
     a: [
       "The reading is done by OpenAI's API. Under OpenAI's API terms, data sent through the API is not used to train their models. OpenAI may keep API requests for up to 30 days to monitor for abuse, after which they're deleted.",
-      "No person at MasterOCR looks at bills you upload in the demo.",
+      "No person at Accountimate looks at bills you upload in the demo.",
     ],
   },
   {

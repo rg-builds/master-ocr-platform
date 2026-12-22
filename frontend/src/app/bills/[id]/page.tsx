@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/bills/[id]">): Pr
   if (!bill) return {};
   return {
     title: `${bill.title}, ${bill.place}`,
-    description: `${bill.blurb} See what MasterOCR read from this real bill.`,
+    description: `${bill.blurb} See what Accountimate read from this real bill.`,
     openGraph: { images: [{ url: bill.thumb }] },
   };
 }

@@ -148,7 +148,7 @@ class TestLegacyRoutes:
 class TestOpenApi:
     def test_schema_generates(self, client):
         spec = client.get("/openapi.json").json()
-        assert spec["info"]["title"] == "MasterOCR"
+        assert spec["info"]["title"] == "Accountimate API"
 
     def test_documented_endpoints_are_present(self, client):
         paths = client.get("/openapi.json").json()["paths"]

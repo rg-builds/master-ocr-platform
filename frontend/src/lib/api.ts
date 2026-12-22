@@ -1,5 +1,5 @@
 /**
- * Client for the MasterOCR API.
+ * Client for the Accountimate API.
  *
  * The base URL is empty by default, meaning same-origin. In production nginx
  * serves the frontend and proxies API paths, so relative requests from the

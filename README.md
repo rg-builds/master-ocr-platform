@@ -1,4 +1,6 @@
-# Master OCR Platform
+# Accountimate
+
+Client bills to clean, checked entries for CA firms. (Repository and code name: Master OCR Platform.)
 
 **Turn any document into the exact JSON you asked for — no per-document code.**
 

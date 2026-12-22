@@ -3,10 +3,22 @@ import Link from "next/link";
 
 import { BillCard } from "@/components/bills/bill-gallery";
 import { BillShuffle, SavingsCalculator } from "@/components/home/interactive";
-import { ButtonLink, Section } from "@/components/ui";
+import { ButtonAnchor, ButtonLink, Section } from "@/components/ui";
 import { checkBill, formatMoney } from "@/lib/bill";
 import { BILLS, FEATURED_IDS, HERO_BILL_ID, getBill } from "@/lib/bills";
-import { BILL_TYPES, FAQ, HEADLINE, HOW_IT_WORKS, SUBHEAD } from "@/lib/site";
+import {
+  BILL_TYPES,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  FAQ,
+  FOUNDER,
+  HEADLINE,
+  HOW_IT_WORKS,
+  SUBHEAD,
+  WHATSAPP_HELLO,
+  formatPhone,
+  whatsappLink,
+} from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -18,6 +30,7 @@ export default function HomePage() {
       <Shuffle />
       <Savings />
       <Trust />
+      <About />
       <PilotOffer />
       <Faq />
     </>
@@ -236,6 +249,48 @@ function Trust() {
       <Link href="/security" className="mt-6 inline-block font-semibold text-accent hover:underline">
         Read the details →
       </Link>
+    </Section>
+  );
+}
+
+function About() {
+  const whatsapp = whatsappLink(WHATSAPP_HELLO);
+  return (
+    <Section id="about" eyebrow="Who's behind Accountimate">
+      <div className="flex flex-col gap-6 rounded-2xl border border-border bg-surface p-6 sm:flex-row sm:items-start sm:p-8">
+        <div
+          aria-hidden
+          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-accent-soft text-2xl font-semibold text-accent"
+        >
+          {FOUNDER.initials}
+        </div>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-tight">{FOUNDER.name}</h2>
+          <p className="mt-1 text-sm font-medium text-ink-muted">{FOUNDER.credentials}</p>
+          {FOUNDER.bio.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)} className="mt-4 leading-relaxed text-ink-muted">
+              {paragraph}
+            </p>
+          ))}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {whatsapp ? (
+              <ButtonAnchor href={whatsapp} target="_blank" rel="noopener noreferrer">
+                WhatsApp me
+              </ButtonAnchor>
+            ) : null}
+            {CONTACT_PHONE ? (
+              <ButtonAnchor variant="secondary" href={`tel:+${CONTACT_PHONE}`}>
+                Call {formatPhone(CONTACT_PHONE)}
+              </ButtonAnchor>
+            ) : null}
+            {CONTACT_EMAIL ? (
+              <ButtonAnchor variant="secondary" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </ButtonAnchor>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </Section>
   );
 }

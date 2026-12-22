@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { WHATSAPP_HELLO, whatsappLink } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_HELLO, formatPhone, whatsappLink } from "@/lib/site";
 
 const NAV = [
   { href: "/demo", label: "Try a bill" },
@@ -16,9 +16,9 @@ export function Logo() {
         aria-hidden="true"
         className="grid h-7 w-7 place-items-center rounded-md bg-accent font-mono text-[13px] font-bold text-white"
       >
-        M
+        A
       </span>
-      MasterOCR
+      Accountimate
     </Link>
   );
 }
@@ -76,6 +76,16 @@ export function SiteFooter() {
           <p className="mt-3 max-w-sm text-ink-muted">
             Client bills to clean, checked entries for CA firms. Built in India.
           </p>
+          {CONTACT_EMAIL || CONTACT_PHONE ? (
+            <p className="mt-3 flex flex-col gap-1 text-ink-muted">
+              {CONTACT_EMAIL ? (
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink">{CONTACT_EMAIL}</a>
+              ) : null}
+              {CONTACT_PHONE ? (
+                <a href={`tel:+${CONTACT_PHONE}`} className="hover:text-ink">{formatPhone(CONTACT_PHONE)}</a>
+              ) : null}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-col gap-2">
           <p className="font-semibold text-ink">Product</p>
@@ -85,6 +95,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2">
           <p className="font-semibold text-ink">Company</p>
+          <Link href="/#about" className="text-ink-muted hover:text-ink">About</Link>
           <Link href="/security" className="text-ink-muted hover:text-ink">Security &amp; privacy</Link>
           <Link href="/developers" className="text-ink-muted hover:text-ink">Developers &amp; API</Link>
           <a href="/health" className="text-ink-muted hover:text-ink">Status</a>
@@ -96,7 +107,7 @@ export function SiteFooter() {
           Each one is credited on its page.
         </p>
         <p>
-          TallyPrime is a trademark of its owner. MasterOCR is an independent product and is not
+          TallyPrime is a trademark of its owner. Accountimate is an independent product and is not
           affiliated with Tally Solutions.
         </p>
       </div>

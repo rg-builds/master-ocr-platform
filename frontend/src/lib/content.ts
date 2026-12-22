@@ -1,9 +1,9 @@
 /** Static marketing copy and the landing page's worked example. */
 
 export const POSITIONING =
-  "MasterOCR is a schema-driven Document Intelligence API that transforms PDFs and " +
+  "Accountimate is a schema-driven Document Intelligence API that transforms PDFs and " +
   "images into structured JSON using Vision Language Models. Instead of extracting raw " +
-  "text, you define the output schema you need, and MasterOCR returns production-ready " +
+  "text, you define the output schema you need, and Accountimate returns production-ready " +
   "structured data suitable for automation and downstream systems.";
 
 export const DOCUMENT_TYPES = [
