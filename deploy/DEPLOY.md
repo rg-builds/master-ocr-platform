@@ -61,7 +61,7 @@ OPENAI_API_KEY=<your OpenAI project key>
 MASTER_OCR_API_KEYS=<generate a real key, e.g. `openssl rand -hex 24`>
 
 # Same-origin in prod, so this is just your public host(s).
-MASTER_OCR_CORS_ORIGINS=http://your-domain-or-ip
+MASTER_OCR_CORS_ORIGINS=https://your-domain
 ```
 
 ## 5. Build and start
@@ -77,13 +77,56 @@ confirm the frontend loads, and `http://<vm-ip>/examples` to confirm the
 example gallery renders (it fetches from the backend server-side, via the
 `API_INTERNAL_BASE_URL` wired up in `docker-compose.yml`).
 
-## 6. Put a domain + HTTPS in front (optional but recommended)
+## 6. Put a domain + HTTPS in front (recommended)
 
-Point a DNS `A` record at the VM's IP, then swap the plain nginx container for
-certbot-managed TLS. Simplest path: run `certbot --nginx` directly on the host
-in front of the compose stack, or add a `certbot/certbot` sidecar container.
-Either way, once you have a cert, add a `listen 443 ssl;` server block to
-`deploy/nginx.conf` pointing at the cert files, and redirect port 80 to 443.
+The live site uses a free DuckDNS name, `accountimate.duckdns.org`. Any domain
+works: point its DNS `A` record at the VM's IP (an Elastic IP on AWS, so it
+never changes) and open port 443.
+
+How it fits together:
+- `docker-compose.tls.yml` is a server-only override. It swaps nginx onto
+  `deploy/nginx-tls.conf` (HTTPS on 443; port 80 redirects to
+  `https://$SITE_DOMAIN` and answers Let's Encrypt challenges) and mounts
+  `/etc/letsencrypt` and `/var/www/certbot` from the host.
+- certbot runs on the host (Ubuntu's package), in webroot mode, with
+  `--cert-name masterocr` so the certificate path doesn't depend on the domain.
+  Its systemd timer renews automatically; `deploy/certbot-reload-nginx.sh`
+  reloads nginx afterwards.
+- Routing lives in `deploy/nginx-routes.conf`, shared by both configs.
+
+First-time setup on the VM:
+
+```bash
+sudo apt-get install -y certbot
+sudo mkdir -p /var/www/certbot
+
+# In .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml
+#   SITE_DOMAIN=your.domain
+#   NEXT_PUBLIC_SITE_URL=https://your.domain
+#   MASTER_OCR_CORS_ORIGINS=https://your.domain
+
+# nginx won't start on 443 without a certificate, so start it on a throwaway
+# self-signed one, get the real one through the webroot, then reload.
+sudo mkdir -p /etc/letsencrypt/live/masterocr
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=bootstrap \
+  -keyout /etc/letsencrypt/live/masterocr/privkey.pem \
+  -out /etc/letsencrypt/live/masterocr/fullchain.pem
+docker compose up -d --build --force-recreate nginx
+sudo rm -rf /etc/letsencrypt/live/masterocr
+sudo certbot certonly --webroot -w /var/www/certbot -d your.domain \
+  --cert-name masterocr --register-unsafely-without-email --agree-tos -n
+docker compose exec nginx nginx -s reload
+
+# Reload nginx after every renewal, then check renewal works.
+sudo install -m 755 deploy/certbot-reload-nginx.sh /etc/letsencrypt/renewal-hooks/deploy/
+sudo certbot renew --dry-run
+```
+
+To move to a new domain later: point its DNS at the VM, change `SITE_DOMAIN`,
+`NEXT_PUBLIC_SITE_URL` and `MASTER_OCR_CORS_ORIGINS` in `.env`, run the
+`certbot certonly` line again with the new `-d` (add `--expand` to keep the old
+name too), and `docker compose up -d --build --force-recreate`.
 
 ## 7. Day-2 operations
 

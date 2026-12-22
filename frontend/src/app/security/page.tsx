@@ -44,7 +44,7 @@ const SECTIONS = [
   {
     q: "Is the connection encrypted?",
     a: [
-      "Not yet. HTTPS arrives with our own domain, which we're setting up now. Until then, please use the demo with old bills or the bills in our gallery rather than live client documents.",
+      "Yes. The site and the API are served only over HTTPS (TLS 1.2 or 1.3), with a certificate from Let's Encrypt; plain HTTP links redirect to HTTPS. Bills are also encrypted on the way from our server to OpenAI's API.",
     ],
   },
 ];
