@@ -3,17 +3,24 @@ import logging
 import time
 from typing import Any, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from routes.schemas import ErrorResponse, ExtractOptions, FieldSpec, TokenUsage
 from utils.engine import get_engine
+from utils.security import require_api_key
 from utils.validation import RECOGNIZED_TYPES  # noqa: F401  (kept for import compatibility)
 
 logger = logging.getLogger("ocr")
 
-router = APIRouter(prefix="/api/v1/ocr", tags=["legacy"])
+# Every legacy route spends model tokens, so it needs an API key (and gets the
+# per-key rate limit) just like POST /extract.
+router = APIRouter(
+    prefix="/api/v1/ocr",
+    tags=["legacy"],
+    dependencies=[Depends(require_api_key)],
+)
 
 
 class ExtractRequest(BaseModel):

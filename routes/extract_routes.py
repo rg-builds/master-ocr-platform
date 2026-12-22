@@ -26,7 +26,13 @@ from routes.schemas import (
     TokenUsage,
 )
 from utils.engine import get_engine
-from utils.master_ocr_utils import ModelTimeout, PageLimitExceeded, SourceFetchError
+from utils.master_ocr_utils import (
+    ModelNotAllowed,
+    ModelProviderError,
+    ModelTimeout,
+    PageLimitExceeded,
+    SourceFetchError,
+)
 from utils.security import demo_rate_limit, require_api_key
 from utils.validation import SchemaError, validate_output, validate_schema
 
@@ -194,13 +200,13 @@ async def _run_extraction(
             return_usage=True,
             max_pages=limits.max_pdf_pages,
         )
-    except PageLimitExceeded as e:
+    except (PageLimitExceeded, ModelNotAllowed) as e:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
         ) from e
     except ModelTimeout as e:
         raise HTTPException(status_code=status.HTTP_504_GATEWAY_TIMEOUT, detail=str(e)) from e
-    except SourceFetchError as e:
+    except (SourceFetchError, ModelProviderError) as e:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
     except HTTPException:
         raise

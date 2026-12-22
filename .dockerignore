@@ -12,7 +12,6 @@ __pycache__
 .ruff_cache
 .mypy_cache
 tests
-examples
 docs
 README.md
 CONTRIBUTING.md

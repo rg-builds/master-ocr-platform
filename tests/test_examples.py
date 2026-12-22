@@ -102,6 +102,7 @@ class TestLegacyRoutes:
                 "output_schema": json.dumps({"invoice_number": {"type": "string"}}),
                 "options": json.dumps({"pages": "all"}),
             },
+            headers=AUTH,
         )
         assert resp.status_code == 200
         body = resp.json()
@@ -110,12 +111,22 @@ class TestLegacyRoutes:
         # The legacy response shape has no warnings field.
         assert "warnings" not in body
 
-    def test_legacy_extract_needs_no_api_key(self, client, stub_engine):
+    def test_legacy_extract_requires_api_key(self, client, stub_engine):
+        # Legacy routes spend model tokens, so they are not public.
         resp = client.post(
             "/api/v1/ocr/extract",
             params={"url": "https://example.com/a.pdf", "output_schema": "{}"},
         )
-        assert resp.status_code == 200
+        assert resp.status_code == 401
+        assert not stub_engine.calls
+
+    def test_legacy_batch_requires_api_key(self, client, stub_engine):
+        resp = client.post(
+            "/api/v1/ocr/batch",
+            json={"urls": ["https://example.com/a.pdf"], "output_schema": {}},
+        )
+        assert resp.status_code == 401
+        assert not stub_engine.calls
 
     def test_legacy_batch_still_works(self, client, stub_engine):
         stub_engine.result = {"invoice_number": "B-1"}

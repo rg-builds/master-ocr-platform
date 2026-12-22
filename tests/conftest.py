@@ -20,8 +20,12 @@ os.environ["MASTER_OCR_RATE_LIMIT_WINDOW"] = "60"
 os.environ["MASTER_OCR_DEMO_RATE_LIMIT_REQUESTS"] = "3"
 os.environ["MASTER_OCR_DEMO_RATE_LIMIT_WINDOW"] = "300"
 os.environ["MASTER_OCR_CORS_ORIGINS"] = "http://localhost:3000"
-# Make sure nothing tries to reach Bedrock even if a stub is missed.
+# Make sure nothing tries to reach Bedrock or OpenAI even if a stub is missed.
+# OPENAI_API_KEY is set to empty (not removed) so load_dotenv() cannot fill it from .env.
 os.environ.pop("AWS_BEARER_TOKEN_BEDROCK", None)
+os.environ["OPENAI_API_KEY"] = ""
+for _name in ("MASTER_OCR_PROVIDER", "MASTER_OCR_MODEL", "MASTER_OCR_ALLOWED_MODELS"):
+    os.environ.pop(_name, None)
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

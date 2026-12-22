@@ -54,7 +54,7 @@ class ExtractOptions(BaseModel):
         description="'all', a single page e.g. '2', or a range e.g. '1-3' (PDF only)",
     )
     model: str | None = Field(
-        default=None, description="Optional Bedrock model id override"
+        default=None, description="Optional model override; must be the default model or listed in MASTER_OCR_ALLOWED_MODELS"
     )
 
 

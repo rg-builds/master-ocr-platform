@@ -1,8 +1,10 @@
 import base64
 import io
 import json
+import logging
 import os
 import re
+import time
 
 import boto3
 import fitz
@@ -14,20 +16,36 @@ from PIL import Image
 
 from config import get_settings
 
-# Load .env so credentials are present in os.environ before the Bedrock client
+# Load .env so credentials are present in os.environ before the model client
 # is constructed. Existing environment variables win, so real deployments can
 # inject configuration without a .env file.
 load_dotenv()
 
+logger = logging.getLogger("master-ocr.engine")
+
 BEDROCK_API_KEY_ENV = "AWS_BEARER_TOKEN_BEDROCK"
+OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
 
 MAX_IMAGE_DIM = 1024          # longest side, keeps payload under Bedrock body limit
 JPEG_QUALITY = 85
 PDF_RENDER_DPI = 100
+MAX_OUTPUT_TOKENS = 8192
+
+# OpenAI statuses worth one more try: rate limited, or a transient server error.
+_OPENAI_RETRY_STATUSES = {429, 500, 502, 503, 504}
+_OPENAI_MAX_ATTEMPTS = 2
 
 
 class ModelTimeout(Exception):
     """Raised when the vision model does not respond within the configured timeout."""
+
+
+class ModelProviderError(Exception):
+    """Raised when the model provider rejects or fails a request (bad key, quota, outage)."""
+
+
+class ModelNotAllowed(ValueError):
+    """Raised when a caller asks for a model that is not on the allowlist."""
 
 
 class SourceFetchError(Exception):
@@ -39,16 +57,43 @@ class PageLimitExceeded(Exception):
 
 
 class MasterOCR:
-    """Schema-driven OCR extraction engine backed by a Bedrock vision model.
+    """Schema-driven OCR extraction engine backed by a vision model.
 
-    The engine is document-type agnostic: callers pass an inline field schema
-    describing what to extract. Extraction only — output validation lives in
-    ``utils.validation``.
+    The model comes from OpenAI (the default) or Amazon Bedrock, chosen by
+    ``MASTER_OCR_PROVIDER``. The engine is document-type agnostic: callers pass
+    an inline field schema describing what to extract. Extraction only — output
+    validation lives in ``utils.validation``.
     """
 
     def __init__(self, region: str | None = None):
         settings = get_settings()
+        self.settings = settings
+        self.provider = settings.provider
+        self.model_id = settings.model_id
+        self.allowed_models = frozenset((settings.model_id, *settings.allowed_models))
 
+        if self.provider == "openai":
+            self._init_openai(settings)
+        else:
+            self._init_bedrock(settings, region)
+
+    def _init_openai(self, settings) -> None:
+        api_key = os.getenv(OPENAI_API_KEY_ENV)
+        if not api_key:
+            raise RuntimeError(
+                f"MASTER_OCR_PROVIDER is 'openai' but {OPENAI_API_KEY_ENV} is not set."
+            )
+        self.uses_bearer_token = False
+        self.client = httpx.Client(
+            base_url=settings.openai_base_url,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=httpx.Timeout(
+                settings.model_timeout_seconds,
+                connect=settings.model_connect_timeout_seconds,
+            ),
+        )
+
+    def _init_bedrock(self, settings, region: str | None) -> None:
         # Two supported auth paths, in precedence order:
         #
         # 1. Bedrock API key (bearer token). botocore reads
@@ -66,7 +111,6 @@ class MasterOCR:
             # botocore even if it was only sourced from .env.
             os.environ[BEDROCK_API_KEY_ENV] = api_key
 
-        self.settings = settings
         self.uses_bearer_token = bool(api_key)
 
         boto_config = BotoConfig(
@@ -87,8 +131,6 @@ class MasterOCR:
                 f"{BEDROCK_API_KEY_ENV} to a Bedrock API key for local development, or "
                 "attach an IAM role with Bedrock invoke permissions to the instance."
             )
-
-        self.model_id = settings.bedrock_model_id
 
     # =========================
     # PROMPT
@@ -404,7 +446,7 @@ Rules:
         """
         schema = schema or {}
         prompt_text = self._build_prompt(fields, schema)
-        model_id = model or self.model_id
+        model_id = self._resolve_model(model)
 
         raw, resolved_mime = self._load_source(source, source_type, mime)
 
@@ -432,24 +474,92 @@ Rules:
             return merged, usage
         return merged
 
-    def _invoke(self, b64_data: str, mime: str, prompt_text: str, model_id: str) -> tuple[dict, dict]:
-        """Send one image to the vision model; return (parsed_json, token_usage)."""
-        messages = [
+    def _resolve_model(self, requested: str | None) -> str:
+        """Return the model to use, refusing anything not on the allowlist."""
+        if not requested:
+            return self.model_id
+        allowed = getattr(self, "allowed_models", None) or {self.model_id}
+        if requested not in allowed:
+            raise ModelNotAllowed(
+                f"Model '{requested}' is not allowed. Allowed: {', '.join(sorted(allowed))}."
+            )
+        return requested
+
+    @staticmethod
+    def _messages(b64_data: str, mime: str, prompt_text: str, detail: str | None = None) -> list[dict]:
+        image_url: dict = {"url": f"data:{mime};base64,{b64_data}"}
+        if detail:
+            image_url["detail"] = detail
+        return [
             {
                 "role": "user",
                 "content": [
-                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64_data}"}},
+                    {"type": "image_url", "image_url": image_url},
                     {"type": "text", "text": prompt_text},
                 ],
             }
         ]
 
+    def _invoke(self, b64_data: str, mime: str, prompt_text: str, model_id: str) -> tuple[dict, dict]:
+        """Send one image to the vision model; return (parsed_json, token_usage)."""
+        if self.provider == "openai":
+            body = self._invoke_openai(b64_data, mime, prompt_text, model_id)
+        else:
+            body = self._invoke_bedrock(b64_data, mime, prompt_text, model_id)
+        return self._parse_response(body)
+
+    def _invoke_openai(self, b64_data: str, mime: str, prompt_text: str, model_id: str) -> dict:
+        """Call OpenAI Chat Completions and return the decoded response body."""
+        payload = {
+            "model": model_id,
+            # "high" detail keeps small print legible, which matters for OCR.
+            "messages": self._messages(b64_data, mime, prompt_text, detail="high"),
+            # Newer OpenAI models take max_completion_tokens (not max_tokens) and
+            # only the default temperature, so temperature is left unset.
+            "max_completion_tokens": MAX_OUTPUT_TOKENS,
+            # The prompt already asks for raw JSON; this makes it a guarantee.
+            "response_format": {"type": "json_object"},
+        }
+        for attempt in range(1, _OPENAI_MAX_ATTEMPTS + 1):
+            try:
+                resp = self.client.post("/chat/completions", json=payload)
+            except httpx.TimeoutException as e:
+                raise ModelTimeout(
+                    f"The vision model did not respond within "
+                    f"{self.settings.model_timeout_seconds:.0f}s."
+                ) from e
+            except httpx.HTTPError as e:
+                raise ModelProviderError(f"Could not reach the model provider: {type(e).__name__}") from e
+
+            if resp.status_code < 400:
+                return resp.json()
+            if resp.status_code in _OPENAI_RETRY_STATUSES and attempt < _OPENAI_MAX_ATTEMPTS:
+                time.sleep(min(float(resp.headers.get("retry-after", 1) or 1), 5.0))
+                continue
+            raise ModelProviderError(self._openai_error_message(resp))
+        raise ModelProviderError("The model provider did not return a response.")  # pragma: no cover
+
+    @staticmethod
+    def _openai_error_message(resp: httpx.Response) -> str:
+        """Short, safe description of an OpenAI error (never includes the API key)."""
+        try:
+            err = resp.json().get("error") or {}
+            detail = err.get("code") or err.get("type") or ""
+            message = err.get("message") or ""
+        except ValueError:
+            detail, message = "", ""
+        logger.warning("OpenAI returned HTTP %s (%s): %s", resp.status_code, detail, message[:300])
+        text = f"The model provider returned HTTP {resp.status_code}"
+        return f"{text} ({detail})." if detail else f"{text}."
+
+    def _invoke_bedrock(self, b64_data: str, mime: str, prompt_text: str, model_id: str) -> dict:
+        """Call Bedrock InvokeModel and return the decoded response body."""
         try:
             response = self.client.invoke_model(
                 modelId=model_id,
                 body=json.dumps({
-                    "messages": messages,
-                    "max_tokens": 8192,   # hard limit for this model
+                    "messages": self._messages(b64_data, mime, prompt_text),
+                    "max_tokens": MAX_OUTPUT_TOKENS,   # hard limit for this model
                     "temperature": 0.0,
                 }),
                 contentType="application/json",
@@ -464,11 +574,18 @@ Rules:
             raise RuntimeError(
                 "AWS credentials are no longer resolvable for bedrock-runtime."
             ) from e
+        # Qwen VL on Bedrock returns an OpenAI-style response envelope.
+        return json.loads(response["body"].read())
 
-        body = json.loads(response["body"].read())
-
-        # Qwen VL on Bedrock returns an OpenAI-style response envelope
-        raw = body["choices"][0]["message"]["content"].strip()
+    @staticmethod
+    def _parse_response(body: dict) -> tuple[dict, dict]:
+        """Turn an OpenAI-style response envelope into (parsed_json, token_usage)."""
+        choice = body["choices"][0]
+        raw = (choice["message"].get("content") or "").strip()
+        if not raw and choice.get("finish_reason") == "length":
+            raise ModelProviderError(
+                "The model ran out of output tokens before writing any JSON."
+            )
 
         # Token usage (OpenAI-style keys); map to input/output/total
         u = body.get("usage") or {}
